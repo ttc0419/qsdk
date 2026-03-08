@@ -1,0 +1,4042 @@
+From b5de507580ad3491a283089ca41441c7890443d0 Mon Sep 17 00:00:00 2001
+From: Aravind Mosam <amosam@qti.qualcomm.com>
+Date: Mon, 7 Oct 2024 23:04:10 +0530
+Subject: [PATCH] patches: Add mac80211 & hostapd patch diff
+
+Signed-off-by: Aravind Mosam <amosam@qti.qualcomm.com>
+---
+ .../patches/ath/402-ath_regd_optional.patch   |   2 +-
+ .../patches/ath/404-regd_no_assoc_hints.patch |   4 +-
+ ...add_platform_eeprom_support_to_ath5k.patch |   2 +-
+ .../ath10k/080-ath10k_thermal_config.patch    |   4 +-
+ ...21-ath10k_init_devices_synchronously.patch |   2 +-
+ .../930-ath10k_add_tpt_led_trigger.patch      |   4 +-
+ ...75-ath10k-use-tpt-trigger-by-default.patch |   4 +-
+ ...-power-reduction-for-US-regulatory-d.patch |   8 +-
+ ...h10k-Try-to-get-mac-address-from-dts.patch |   4 +-
+ ...k-always-use-mac80211-loss-detection.patch |   2 +-
+ .../ath10k/990-ath10k-small-buffers.patch     |  10 +-
+ ...-ath11k-disable-coldboot-for-ipq6018.patch |   2 +-
+ ...i-ath11k-use-unique-QRTR-instance-ID.patch |  10 +-
+ ...k-control-thermal-support-via-symbol.patch |  10 +-
+ ...upport-setting-FW-memory-mode-via-DT.patch |   6 +-
+ ...tersection-support-for-regulatory-ru.patch |  94 ++++++-------
+ .../ath9k/512-ath9k_channelbw_debugfs.patch   |   2 +-
+ .../ath9k/531-ath9k_extra_platform_leds.patch |  12 ++
+ .../ath9k/542-ath9k_debugfs_diag.patch        |   2 +-
+ .../ath9k/543-ath9k_entropy_from_adc.patch    |   4 +-
+ .../ath9k/545-ath9k_ani_ws_detect.patch       |   4 +-
+ .../ath9k/549-ath9k_enable_gpio_buttons.patch |  13 ++
+ .../ath9k/551-ath9k_ubnt_uap_plus_hsr.patch   |   8 +-
+ .../patches/ath9k/552-ath9k-ahb_of.patch      |  15 ++-
+ .../810-b43-gpio-mask-module-option.patch     |   2 +-
+ .../brcm/812-b43-add-antenna-control.patch    |  18 +--
+ .../814-b43-only-use-gpio-0-1-for-led.patch   |   2 +-
+ ...und-bug-with-some-inconsistent-BSSes.patch |   2 +-
+ ...62-brcmfmac-Disable-power-management.patch |   2 +-
+ ...mfmac-disable-dump_survey-on-bcm2835.patch |   6 +-
+ .../patches/build/001-fix_build.patch         |  23 ++--
+ .../100-backports-drop-QRTR-and-MHI.patch     |   6 +-
+ ...700-mwl8k-missing-pci-id-for-WNR854T.patch |   2 +-
+ ...940-mwl8k_init_devices_synchronously.patch |   4 +-
+ ...ringified-name-of-command-in-error-l.patch |   4 +-
+ ...support-for-loading-EEPROM-from-user.patch |  28 ++--
+ ...c-loadable-via-OF-on-rt288x-305x-SoC.patch |   2 +-
+ ...0-rt2x00-change-led-polarity-from-OF.patch |   2 +-
+ ...t-support-for-external-LNA-on-MT7620.patch |   4 +-
+ ...duce-accessors-for-CHIP_VER-register.patch |  20 +--
+ ...-differentiate-based-on-SoC-CHIP_VER.patch |  10 +-
+ .../110-mac80211_keep_keys_on_stop_ap.patch   |  13 +-
+ .../patches/subsys/130-disable_auto_vif.patch |   6 +-
+ .../mac80211/patches/subsys/210-ap_scan.patch |   2 +-
+ .../230-avoid-crashing-missing-band.patch     |   2 +-
+ ...domize-BA-session-dialog-token-alloc.patch |   6 +-
+ ...crease-quantum-for-airtime-scheduler.patch |  12 +-
+ ...race-period-for-DFS-available-after-.patch |  18 +--
+ ...dd-AQL-support-for-broadcast-packets.patch |  47 ++++---
+ .../network/services/hostapd/files/hostapd.uc |  27 ++--
+ .../services/hostapd/files/wpa_supplicant.uc  |  11 +-
+ ...hannels-to-be-selected-if-dfs-is-ena.patch |  24 ++--
+ ...erministic-channel-on-channel-switch.patch |   8 +-
+ ...ix-sta-add-after-previous-connection.patch |   4 +-
+ .../patches/050-Fix-OpenWrt-13156.patch       |   6 +-
+ ...-extra-ies-only-if-allowed-by-driver.patch |   6 +-
+ ...ull-pointer-check-in-hostapd_free_ha.patch |   2 +-
+ .../patches/120-mbedtls-fips186_2_prf.patch   |   2 +-
+ ...efile-make-run-tests-with-CONFIG_TLS.patch |  28 ++--
+ ...hecks-encountered-during-tests-hwsim.patch |   2 +-
+ ...tapd-update-cfs0-and-cfs1-for-160MHz.patch |  10 +-
+ .../hostapd/patches/200-multicall.patch       |  58 ++++----
+ .../patches/201-lto-jobserver-support.patch   |   6 +-
+ ..._AP-functions-dependant-on-CONFIG_AP.patch |   4 +-
+ .../patches/220-indicate-features.patch       |   4 +-
+ .../patches/250-hostapd_cli_ifdef.patch       |  12 +-
+ .../patches/252-disable_ctrl_iface_mib.patch  |  32 ++---
+ .../services/hostapd/patches/300-noscan.patch |  10 +-
+ .../patches/310-rescan_immediately.patch      |   2 +-
+ .../patches/330-nl80211_fix_set_freq.patch    |   2 +-
+ .../patches/350-nl80211_del_beacon_bss.patch  |  13 +-
+ .../381-hostapd_cli_UNKNOWN-COMMAND.patch     |   2 +-
+ ...dd-new-config-params-to-be-used-with.patch |   4 +-
+ .../patches/463-add-mcast_rate-to-11s.patch   |   6 +-
+ .../patches/464-fix-mesh-obss-check.patch     |   2 +-
+ ...tapd-config-support-random-BSS-color.patch |   2 +-
+ .../patches/470-survey_data_fallback.patch    |   4 +-
+ .../patches/590-rrm-wnm-statistics.patch      |   6 +-
+ .../hostapd/patches/600-ubus_support.patch    |  25 ++--
+ .../hostapd/patches/601-ucode_support.patch   | 124 +++++++-----------
+ .../patches/701-reload_config_inline.patch    |   2 +-
+ .../hostapd/patches/710-vlan_no_bridge.patch  |   2 +-
+ .../patches/711-wds_bridge_force.patch        |   4 +-
+ .../patches/720-iface_max_num_sta.patch       |  10 +-
+ .../hostapd/patches/730-ft_iface.patch        |   4 +-
+ .../hostapd/patches/740-snoop_iface.patch     |  10 +-
+ .../hostapd/patches/760-dynamic_own_ip.patch  |   6 +-
+ ...probe-requests-with-invalid-DSSS-par.patch |   7 +-
+ .../hostapd/patches/770-radius_server.patch   |   8 +-
+ .../services/hostapd/src/src/ap/ubus.c        |  15 ---
+ .../services/hostapd/src/src/ap/ubus.h        |   7 +-
+ .../services/hostapd/src/src/ap/ucode.c       |  50 +++----
+ .../services/hostapd/src/src/ap/ucode.h       |  27 +---
+ 93 files changed, 507 insertions(+), 564 deletions(-)
+
+diff --git a/package/kernel/mac80211/patches/ath/402-ath_regd_optional.patch b/package/kernel/mac80211/patches/ath/402-ath_regd_optional.patch
+index 5f5ac20ddbae..601ebdc7583c 100644
+--- a/package/kernel/mac80211/patches/ath/402-ath_regd_optional.patch
++++ b/package/kernel/mac80211/patches/ath/402-ath_regd_optional.patch
+@@ -82,7 +82,7 @@
+  	help
+ --- a/local-symbols
+ +++ b/local-symbols
+-@@ -96,6 +96,7 @@ ADM8211=
++@@ -101,6 +101,7 @@ ADM8211=
+  ATH_COMMON=
+  WLAN_VENDOR_ATH=
+  ATH_DEBUG=
+diff --git a/package/kernel/mac80211/patches/ath/404-regd_no_assoc_hints.patch b/package/kernel/mac80211/patches/ath/404-regd_no_assoc_hints.patch
+index 8c3d8108aa74..d0f4b15772fd 100644
+--- a/package/kernel/mac80211/patches/ath/404-regd_no_assoc_hints.patch
++++ b/package/kernel/mac80211/patches/ath/404-regd_no_assoc_hints.patch
+@@ -1,6 +1,6 @@
+ --- a/net/wireless/reg.c
+ +++ b/net/wireless/reg.c
+-@@ -3367,6 +3367,8 @@ void regulatory_hint_country_ie(struct w
++@@ -3340,6 +3340,8 @@ void regulatory_hint_country_ie(struct w
+  	enum environment_cap env = ENVIRON_ANY;
+  	struct regulatory_request *request = NULL, *lr;
+  
+@@ -9,7 +9,7 @@
+  	/* IE len must be evenly divisible by 2 */
+  	if (country_ie_len & 0x01)
+  		return;
+-@@ -3618,6 +3620,7 @@ static bool is_wiphy_all_set_reg_flag(en
++@@ -3591,6 +3593,7 @@ static bool is_wiphy_all_set_reg_flag(en
+  
+  void regulatory_hint_disconnect(void)
+  {
+diff --git a/package/kernel/mac80211/patches/ath/431-add_platform_eeprom_support_to_ath5k.patch b/package/kernel/mac80211/patches/ath/431-add_platform_eeprom_support_to_ath5k.patch
+index abadadf856c7..8033ac5d9066 100644
+--- a/package/kernel/mac80211/patches/ath/431-add_platform_eeprom_support_to_ath5k.patch
++++ b/package/kernel/mac80211/patches/ath/431-add_platform_eeprom_support_to_ath5k.patch
+@@ -18,7 +18,7 @@
+  static bool
+  ath5k_pci_eeprom_read(struct ath_common *common, u32 offset, u16 *data)
+ @@ -81,6 +82,19 @@ ath5k_pci_eeprom_read(struct ath_common
+- 	struct ath5k_hw *ah = common->ah;
++	struct ath5k_hw *ah = (struct ath5k_hw *) common->ah;
+  	u32 status, timeout;
+  
+ +	struct ath5k_platform_data *pdata = NULL;
+diff --git a/package/kernel/mac80211/patches/ath10k/080-ath10k_thermal_config.patch b/package/kernel/mac80211/patches/ath10k/080-ath10k_thermal_config.patch
+index 10d95d36bf8a..67a2f86da4fe 100644
+--- a/package/kernel/mac80211/patches/ath10k/080-ath10k_thermal_config.patch
++++ b/package/kernel/mac80211/patches/ath10k/080-ath10k_thermal_config.patch
+@@ -1,6 +1,6 @@
+ --- a/drivers/net/wireless/ath/ath10k/Kconfig
+ +++ b/drivers/net/wireless/ath/ath10k/Kconfig
+-@@ -94,6 +94,12 @@ config ATH10K_TRACING
++@@ -87,6 +87,12 @@ config ATH10K_TRACING
+  	help
+  	  Select this to ath10k use tracing infrastructure.
+  
+@@ -37,7 +37,7 @@
+  void ath10k_thermal_event_temperature(struct ath10k *ar, int temperature);
+ --- a/local-symbols
+ +++ b/local-symbols
+-@@ -156,6 +156,7 @@ ATH10K_DEBUG=
++@@ -160,6 +160,7 @@ ATH10K_DEBUG=
+  ATH10K_DEBUGFS=
+  ATH10K_LEDS=
+  ATH10K_SPECTRAL=
+diff --git a/package/kernel/mac80211/patches/ath10k/921-ath10k_init_devices_synchronously.patch b/package/kernel/mac80211/patches/ath10k/921-ath10k_init_devices_synchronously.patch
+index df0a0a028e7f..adfeb3eaaea7 100644
+--- a/package/kernel/mac80211/patches/ath10k/921-ath10k_init_devices_synchronously.patch
++++ b/package/kernel/mac80211/patches/ath10k/921-ath10k_init_devices_synchronously.patch
+@@ -14,7 +14,7 @@ Signed-off-by: Sven Eckelmann <sven@open-mesh.com>
+ 
+ --- a/drivers/net/wireless/ath/ath10k/core.c
+ +++ b/drivers/net/wireless/ath/ath10k/core.c
+-@@ -3577,6 +3577,16 @@ int ath10k_core_register(struct ath10k *
++@@ -3507,6 +3507,16 @@ int ath10k_core_register(struct ath10k *
+  
+  	queue_work(ar->workqueue, &ar->register_work);
+  
+diff --git a/package/kernel/mac80211/patches/ath10k/930-ath10k_add_tpt_led_trigger.patch b/package/kernel/mac80211/patches/ath10k/930-ath10k_add_tpt_led_trigger.patch
+index c71123a8fee7..1a043f7b15ec 100644
+--- a/package/kernel/mac80211/patches/ath10k/930-ath10k_add_tpt_led_trigger.patch
++++ b/package/kernel/mac80211/patches/ath10k/930-ath10k_add_tpt_led_trigger.patch
+@@ -1,6 +1,6 @@
+ --- a/drivers/net/wireless/ath/ath10k/mac.c
+ +++ b/drivers/net/wireless/ath/ath10k/mac.c
+-@@ -9924,6 +9924,21 @@ static int ath10k_mac_init_rd(struct ath
++@@ -9917,6 +9917,21 @@ static int ath10k_mac_init_rd(struct ath
+  	return 0;
+  }
+  
+@@ -22,7 +22,7 @@
+  int ath10k_mac_register(struct ath10k *ar)
+  {
+  	static const u32 cipher_suites[] = {
+-@@ -10286,6 +10301,12 @@ int ath10k_mac_register(struct ath10k *a
++@@ -10275,6 +10290,12 @@ int ath10k_mac_register(struct ath10k *a
+  
+  	ar->hw->weight_multiplier = ATH10K_AIRTIME_WEIGHT_MULTIPLIER;
+  
+diff --git a/package/kernel/mac80211/patches/ath10k/975-ath10k-use-tpt-trigger-by-default.patch b/package/kernel/mac80211/patches/ath10k/975-ath10k-use-tpt-trigger-by-default.patch
+index be2ccfd0bf79..2e598199c486 100644
+--- a/package/kernel/mac80211/patches/ath10k/975-ath10k-use-tpt-trigger-by-default.patch
++++ b/package/kernel/mac80211/patches/ath10k/975-ath10k-use-tpt-trigger-by-default.patch
+@@ -16,7 +16,7 @@ Signed-off-by: Mathias Kresin <dev@kresin.me>
+ 
+ --- a/drivers/net/wireless/ath/ath10k/core.h
+ +++ b/drivers/net/wireless/ath/ath10k/core.h
+-@@ -1320,6 +1320,10 @@ struct ath10k {
++@@ -1312,6 +1312,10 @@ struct ath10k {
+  	s32 tx_power_2g_limit;
+  	s32 tx_power_5g_limit;
+  
+@@ -40,7 +40,7 @@ Signed-off-by: Mathias Kresin <dev@kresin.me>
+  	if (ret)
+ --- a/drivers/net/wireless/ath/ath10k/mac.c
+ +++ b/drivers/net/wireless/ath/ath10k/mac.c
+-@@ -10302,7 +10302,7 @@ int ath10k_mac_register(struct ath10k *a
++@@ -10292,7 +10292,7 @@ int ath10k_mac_register(struct ath10k *a
+  	ar->hw->weight_multiplier = ATH10K_AIRTIME_WEIGHT_MULTIPLIER;
+  
+  #ifdef CPTCFG_MAC80211_LEDS
+diff --git a/package/kernel/mac80211/patches/ath10k/981-ath10k-adjust-tx-power-reduction-for-US-regulatory-d.patch b/package/kernel/mac80211/patches/ath10k/981-ath10k-adjust-tx-power-reduction-for-US-regulatory-d.patch
+index f1770cfbe024..3626debf1989 100644
+--- a/package/kernel/mac80211/patches/ath10k/981-ath10k-adjust-tx-power-reduction-for-US-regulatory-d.patch
++++ b/package/kernel/mac80211/patches/ath10k/981-ath10k-adjust-tx-power-reduction-for-US-regulatory-d.patch
+@@ -28,7 +28,7 @@ Forwarded: no
+ 
+ --- a/drivers/net/wireless/ath/ath10k/mac.c
+ +++ b/drivers/net/wireless/ath/ath10k/mac.c
+-@@ -1022,6 +1022,40 @@ static inline int ath10k_vdev_setup_sync
++@@ -1028,6 +1028,40 @@ static inline int ath10k_vdev_setup_sync
+  	return ar->last_wmi_vdev_start_status;
+  }
+  
+@@ -69,7 +69,7 @@ Forwarded: no
+  static int ath10k_monitor_vdev_start(struct ath10k *ar, int vdev_id)
+  {
+  	struct cfg80211_chan_def *chandef = NULL;
+-@@ -1054,7 +1088,8 @@ static int ath10k_monitor_vdev_start(str
++@@ -1060,7 +1094,8 @@ static int ath10k_monitor_vdev_start(str
+  	arg.channel.min_power = 0;
+  	arg.channel.max_power = channel->max_power * 2;
+  	arg.channel.max_reg_power = channel->max_reg_power * 2;
+@@ -79,7 +79,7 @@ Forwarded: no
+  
+  	reinit_completion(&ar->vdev_setup_done);
+  	reinit_completion(&ar->vdev_delete_done);
+-@@ -1500,7 +1535,8 @@ static int ath10k_vdev_start_restart(str
++@@ -1506,7 +1541,8 @@ static int ath10k_vdev_start_restart(str
+  	arg.channel.min_power = 0;
+  	arg.channel.max_power = chandef->chan->max_power * 2;
+  	arg.channel.max_reg_power = chandef->chan->max_reg_power * 2;
+@@ -89,7 +89,7 @@ Forwarded: no
+  
+  	if (arvif->vdev_type == WMI_VDEV_TYPE_AP) {
+  		arg.ssid = arvif->u.ap.ssid;
+-@@ -3431,7 +3467,8 @@ static int ath10k_update_channel_list(st
++@@ -3437,7 +3473,8 @@ static int ath10k_update_channel_list(st
+  			ch->min_power = 0;
+  			ch->max_power = channel->max_power * 2;
+  			ch->max_reg_power = channel->max_reg_power * 2;
+diff --git a/package/kernel/mac80211/patches/ath10k/984-ath10k-Try-to-get-mac-address-from-dts.patch b/package/kernel/mac80211/patches/ath10k/984-ath10k-Try-to-get-mac-address-from-dts.patch
+index b62e3c09a0da..6439ff98038e 100644
+--- a/package/kernel/mac80211/patches/ath10k/984-ath10k-Try-to-get-mac-address-from-dts.patch
++++ b/package/kernel/mac80211/patches/ath10k/984-ath10k-Try-to-get-mac-address-from-dts.patch
+@@ -18,7 +18,7 @@ Signed-off-by: Ansuel Smith <ansuelsmth@gmail.com>
+ 
+ --- a/drivers/net/wireless/ath/ath10k/core.c
+ +++ b/drivers/net/wireless/ath/ath10k/core.c
+-@@ -9,6 +9,7 @@
++@@ -8,6 +8,7 @@
+  #include <linux/module.h>
+  #include <linux/firmware.h>
+  #include <linux/of.h>
+@@ -26,7 +26,7 @@ Signed-off-by: Ansuel Smith <ansuelsmth@gmail.com>
+  #include <linux/property.h>
+  #include <linux/dmi.h>
+  #include <linux/ctype.h>
+-@@ -3449,6 +3450,8 @@ static int ath10k_core_probe_fw(struct a
++@@ -3409,6 +3410,8 @@ static int ath10k_core_probe_fw(struct a
+  
+  	device_get_mac_address(ar->dev, ar->mac_addr);
+  
+diff --git a/package/kernel/mac80211/patches/ath10k/988-ath10k-always-use-mac80211-loss-detection.patch b/package/kernel/mac80211/patches/ath10k/988-ath10k-always-use-mac80211-loss-detection.patch
+index f7387595a950..5a62ea3fc22e 100644
+--- a/package/kernel/mac80211/patches/ath10k/988-ath10k-always-use-mac80211-loss-detection.patch
++++ b/package/kernel/mac80211/patches/ath10k/988-ath10k-always-use-mac80211-loss-detection.patch
+@@ -18,7 +18,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+ 
+ --- a/drivers/net/wireless/ath/ath10k/mac.c
+ +++ b/drivers/net/wireless/ath/ath10k/mac.c
+-@@ -10094,7 +10094,6 @@ int ath10k_mac_register(struct ath10k *a
++@@ -10088,7 +10088,6 @@ int ath10k_mac_register(struct ath10k *a
+  	ieee80211_hw_set(ar->hw, CHANCTX_STA_CSA);
+  	ieee80211_hw_set(ar->hw, QUEUE_CONTROL);
+  	ieee80211_hw_set(ar->hw, SUPPORTS_TX_FRAG);
+diff --git a/package/kernel/mac80211/patches/ath10k/990-ath10k-small-buffers.patch b/package/kernel/mac80211/patches/ath10k/990-ath10k-small-buffers.patch
+index 755982a7d5fc..2f560c70a038 100644
+--- a/package/kernel/mac80211/patches/ath10k/990-ath10k-small-buffers.patch
++++ b/package/kernel/mac80211/patches/ath10k/990-ath10k-small-buffers.patch
+@@ -1,6 +1,6 @@
+ --- a/drivers/net/wireless/ath/ath10k/htt.h
+ +++ b/drivers/net/wireless/ath/ath10k/htt.h
+-@@ -236,7 +236,11 @@ enum htt_rx_ring_flags {
++@@ -235,7 +235,11 @@ enum htt_rx_ring_flags {
+  };
+  
+  #define HTT_RX_RING_SIZE_MIN 128
+@@ -14,7 +14,7 @@
+  #define HTT_RX_RING_FILL_LEVEL_DUAL_MAC (HTT_RX_RING_SIZE - 1)
+ --- a/drivers/net/wireless/ath/ath10k/pci.c
+ +++ b/drivers/net/wireless/ath/ath10k/pci.c
+-@@ -132,7 +132,11 @@ static const struct ce_attr pci_host_ce_
++@@ -131,7 +131,11 @@ static const struct ce_attr pci_host_ce_
+  		.flags = CE_ATTR_FLAGS,
+  		.src_nentries = 0,
+  		.src_sz_max = 2048,
+@@ -26,7 +26,7 @@
+  		.recv_cb = ath10k_pci_htt_htc_rx_cb,
+  	},
+  
+-@@ -141,7 +145,11 @@ static const struct ce_attr pci_host_ce_
++@@ -140,7 +144,11 @@ static const struct ce_attr pci_host_ce_
+  		.flags = CE_ATTR_FLAGS,
+  		.src_nentries = 0,
+  		.src_sz_max = 2048,
+@@ -38,7 +38,7 @@
+  		.recv_cb = ath10k_pci_htc_rx_cb,
+  	},
+  
+-@@ -168,7 +176,11 @@ static const struct ce_attr pci_host_ce_
++@@ -167,7 +175,11 @@ static const struct ce_attr pci_host_ce_
+  		.flags = CE_ATTR_FLAGS,
+  		.src_nentries = 0,
+  		.src_sz_max = 512,
+@@ -50,7 +50,7 @@
+  		.recv_cb = ath10k_pci_htt_rx_cb,
+  	},
+  
+-@@ -193,7 +205,11 @@ static const struct ce_attr pci_host_ce_
++@@ -192,7 +204,11 @@ static const struct ce_attr pci_host_ce_
+  		.flags = CE_ATTR_FLAGS,
+  		.src_nentries = 0,
+  		.src_sz_max = 2048,
+diff --git a/package/kernel/mac80211/patches/ath11k/0906-wifi-ath11k-disable-coldboot-for-ipq6018.patch b/package/kernel/mac80211/patches/ath11k/0906-wifi-ath11k-disable-coldboot-for-ipq6018.patch
+index 325724e68d98..db646f7620e8 100644
+--- a/package/kernel/mac80211/patches/ath11k/0906-wifi-ath11k-disable-coldboot-for-ipq6018.patch
++++ b/package/kernel/mac80211/patches/ath11k/0906-wifi-ath11k-disable-coldboot-for-ipq6018.patch
+@@ -13,7 +13,7 @@ Signed-off-by: Mantas Pucka <mantas@8devices.com>
+ 
+ --- a/drivers/net/wireless/ath/ath11k/core.c
+ +++ b/drivers/net/wireless/ath/ath11k/core.c
+-@@ -170,8 +170,8 @@ static const struct ath11k_hw_params ath
++@@ -168,8 +168,8 @@ static const struct ath11k_hw_params ath
+  		.supports_shadow_regs = false,
+  		.idle_ps = false,
+  		.supports_sta_ps = false,
+diff --git a/package/kernel/mac80211/patches/ath11k/100-wifi-ath11k-use-unique-QRTR-instance-ID.patch b/package/kernel/mac80211/patches/ath11k/100-wifi-ath11k-use-unique-QRTR-instance-ID.patch
+index 272876288b7d..8f64bca3e805 100644
+--- a/package/kernel/mac80211/patches/ath11k/100-wifi-ath11k-use-unique-QRTR-instance-ID.patch
++++ b/package/kernel/mac80211/patches/ath11k/100-wifi-ath11k-use-unique-QRTR-instance-ID.patch
+@@ -49,7 +49,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+ 
+ --- a/drivers/net/wireless/ath/ath11k/mhi.c
+ +++ b/drivers/net/wireless/ath/ath11k/mhi.c
+-@@ -239,6 +239,34 @@ static void ath11k_mhi_op_runtime_put(st
++@@ -294,6 +294,34 @@ static void ath11k_mhi_op_runtime_put(st
+  {
+  }
+  
+@@ -84,7 +84,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  static char *ath11k_mhi_op_callback_to_str(enum mhi_callback reason)
+  {
+  	switch (reason) {
+-@@ -260,6 +288,8 @@ static char *ath11k_mhi_op_callback_to_s
++@@ -315,6 +343,8 @@ static char *ath11k_mhi_op_callback_to_s
+  		return "MHI_CB_FATAL_ERROR";
+  	case MHI_CB_BW_REQ:
+  		return "MHI_CB_BW_REQ";
+@@ -93,7 +93,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  	default:
+  		return "UNKNOWN";
+  	}
+-@@ -290,6 +320,9 @@ static void ath11k_mhi_op_status_cb(stru
++@@ -337,27 +367,14 @@ static void ath11k_mhi_op_status_cb(stru
+  			queue_work(ab->workqueue_aux, &ab->reset_work);
+  
+  		break;
+@@ -128,7 +128,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  	struct device_node *np;
+ --- a/drivers/net/wireless/ath/ath11k/mhi.h
+ +++ b/drivers/net/wireless/ath/ath11k/mhi.h
+-@@ -17,6 +17,9 @@
++@@ -16,6 +16,9 @@
+  #define MHICTRL					0x38
+  #define MHICTRL_RESET_MASK			0x2
+  
+@@ -140,7 +140,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  int ath11k_mhi_register(struct ath11k_pci *ar_pci);
+ --- a/drivers/net/wireless/ath/ath11k/pci.c
+ +++ b/drivers/net/wireless/ath/ath11k/pci.c
+-@@ -374,13 +374,20 @@ static void ath11k_pci_sw_reset(struct a
++@@ -371,13 +371,20 @@ static void ath11k_pci_sw_reset(struct a
+  static void ath11k_pci_init_qmi_ce_config(struct ath11k_base *ab)
+  {
+  	struct ath11k_qmi_ce_cfg *cfg = &ab->qmi.ce_cfg;
+diff --git a/package/kernel/mac80211/patches/ath11k/900-ath11k-control-thermal-support-via-symbol.patch b/package/kernel/mac80211/patches/ath11k/900-ath11k-control-thermal-support-via-symbol.patch
+index 6a0e4ff77ea8..c8191c760c8d 100644
+--- a/package/kernel/mac80211/patches/ath11k/900-ath11k-control-thermal-support-via-symbol.patch
++++ b/package/kernel/mac80211/patches/ath11k/900-ath11k-control-thermal-support-via-symbol.patch
+@@ -34,7 +34,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+ +	  Enable ath11k thermal sensors and throttling support.
+ --- a/drivers/net/wireless/ath/ath11k/Makefile
+ +++ b/drivers/net/wireless/ath/ath11k/Makefile
+-@@ -24,7 +24,7 @@ ath11k-y += core.o \
++@@ -22,7 +22,7 @@ ath11k-y += core.o \
+  ath11k-$(CPTCFG_ATH11K_DEBUGFS) += debugfs.o debugfs_htt_stats.o debugfs_sta.o
+  ath11k-$(CPTCFG_NL80211_TESTMODE) += testmode.o
+  ath11k-$(CPTCFG_ATH11K_TRACING) += trace.o
+@@ -45,18 +45,18 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  
+ --- a/drivers/net/wireless/ath/ath11k/thermal.h
+ +++ b/drivers/net/wireless/ath/ath11k/thermal.h
+-@@ -26,7 +26,7 @@ struct ath11k_thermal {
++@@ -25,7 +25,7 @@ struct ath11k_thermal {
+  	int temperature;
+  };
+  
+ -#if IS_REACHABLE(CONFIG_THERMAL)
+ +#if IS_REACHABLE(CPTCFG_ATH11K_THERMAL)
+- int ath11k_thermal_register(struct ath11k_base *ab);
+- void ath11k_thermal_unregister(struct ath11k_base *ab);
++ int ath11k_thermal_register(struct ath11k_base *sc);
++ void ath11k_thermal_unregister(struct ath11k_base *sc);
+  int ath11k_thermal_set_throttling(struct ath11k *ar, u32 throttle_state);
+ --- a/local-symbols
+ +++ b/local-symbols
+-@@ -168,6 +168,7 @@ ATH11K_DEBUG=
++@@ -173,6 +173,7 @@ ATH11K_DEBUG=
+  ATH11K_DEBUGFS=
+  ATH11K_TRACING=
+  ATH11K_SPECTRAL=
+diff --git a/package/kernel/mac80211/patches/ath11k/903-ath11k-support-setting-FW-memory-mode-via-DT.patch b/package/kernel/mac80211/patches/ath11k/903-ath11k-support-setting-FW-memory-mode-via-DT.patch
+index e747738b818f..71373b2136f7 100644
+--- a/package/kernel/mac80211/patches/ath11k/903-ath11k-support-setting-FW-memory-mode-via-DT.patch
++++ b/package/kernel/mac80211/patches/ath11k/903-ath11k-support-setting-FW-memory-mode-via-DT.patch
+@@ -22,7 +22,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+ 
+ --- a/drivers/net/wireless/ath/ath11k/core.c
+ +++ b/drivers/net/wireless/ath/ath11k/core.c
+-@@ -37,7 +37,7 @@ bool ath11k_ftm_mode;
++@@ -36,7 +36,7 @@ bool ath11k_ftm_mode;
+  module_param_named(ftm_mode, ath11k_ftm_mode, bool, 0444);
+  MODULE_PARM_DESC(ftm_mode, "Boots up in factory test mode");
+  
+@@ -31,7 +31,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  	{
+  		.hw_rev = ATH11K_HW_IPQ8074,
+  		.name = "ipq8074 hw2.0",
+-@@ -2200,7 +2200,8 @@ static void ath11k_core_reset(struct wor
++@@ -2040,7 +2040,8 @@ static void ath11k_core_reset(struct wor
+  static int ath11k_init_hw_params(struct ath11k_base *ab)
+  {
+  	const struct ath11k_hw_params *hw_params = NULL;
+@@ -41,7 +41,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  
+  	for (i = 0; i < ARRAY_SIZE(ath11k_hw_params); i++) {
+  		hw_params = &ath11k_hw_params[i];
+-@@ -2216,7 +2217,31 @@ static int ath11k_init_hw_params(struct
++@@ -2056,7 +2057,31 @@ static int ath11k_init_hw_params(struct
+  
+  	ab->hw_params = *hw_params;
+  
+diff --git a/package/kernel/mac80211/patches/ath11k/905-ath11k-remove-intersection-support-for-regulatory-ru.patch b/package/kernel/mac80211/patches/ath11k/905-ath11k-remove-intersection-support-for-regulatory-ru.patch
+index f30e03475f51..5ef4f9479139 100644
+--- a/package/kernel/mac80211/patches/ath11k/905-ath11k-remove-intersection-support-for-regulatory-ru.patch
++++ b/package/kernel/mac80211/patches/ath11k/905-ath11k-remove-intersection-support-for-regulatory-ru.patch
+@@ -23,7 +23,7 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+ 
+ --- a/drivers/net/wireless/ath/ath11k/reg.c
+ +++ b/drivers/net/wireless/ath/ath11k/reg.c
+-@@ -361,134 +361,6 @@ static u32 ath11k_map_fw_phy_flags(u32 p
++@@ -362,129 +362,6 @@ static u32 ath11k_map_fw_phy_flags(u32 p
+  	return flags;
+  }
+  
+@@ -89,11 +89,6 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+ -	/* Use the flags of both the rules */
+ -	new_rule->flags = rule1->flags | rule2->flags;
+ -
+--	if ((rule1->flags & NL80211_RRF_PSD) && (rule2->flags & NL80211_RRF_PSD))
+--		new_rule->psd = min_t(s8, rule1->psd, rule2->psd);
+--	else
+--		new_rule->flags &= ~NL80211_RRF_PSD;
+--
+ -	/* To be safe, lts use the max cac timeout of both rules */
+ -	new_rule->dfs_cac_ms = max_t(u32, rule1->dfs_cac_ms,
+ -				     rule2->dfs_cac_ms);
+@@ -158,23 +153,21 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+  static const char *
+  ath11k_reg_get_regdom_str(enum nl80211_dfs_regions dfs_region)
+  {
+-@@ -639,11 +511,11 @@ ath11k_reg_ap_pwr_convert(enum ieee80211
++@@ -619,9 +496,9 @@ ath11k_reg_ap_pwr_convert(enum ieee80211
+  
+  struct ieee80211_regdomain *
+  ath11k_reg_build_regd(struct ath11k_base *ab,
+ -		      struct cur_regulatory_info *reg_info, bool intersect,
+-+		      struct cur_regulatory_info *reg_info,
+- 		      enum wmi_vdev_type vdev_type,
+- 		      enum ieee80211_ap_reg_power power_type)
+++		      struct cur_regulatory_info *reg_info)
+  {
+ -	struct ieee80211_regdomain *tmp_regd, *default_regd, *new_regd = NULL;
+ +	struct ieee80211_regdomain *new_regd = NULL;
+- 	struct cur_reg_rule *reg_rule, *reg_rule_6ghz;
++	struct cur_reg_rule *reg_rule;
+  	u8 i = 0, j = 0, k = 0;
+  	u8 num_rules;
+-@@ -686,26 +558,26 @@ ath11k_reg_build_regd(struct ath11k_base
+- 	}
+- 
++@@ -638,26 +515,26 @@ ath11k_reg_build_regd(struct ath11k_base
++		num_rules += reg_info->num_6ghz_rules_ap[WMI_REG_INDOOR_AP];
++
+  	if (!num_rules)
+ -		goto ret;
+ +		return new_regd;
+@@ -206,7 +199,7 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+  		   reg_info->dfs_region, num_rules);
+  	/* Update reg_rules[] below. Firmware is expected to
+  	 * send these rules in order(2 GHz rules first and then 5 GHz)
+-@@ -744,7 +616,7 @@ ath11k_reg_build_regd(struct ath11k_base
++@@ -697,7 +574,7 @@ ath11k_reg_build_regd(struct ath11k_base
+  		flags |= ath11k_map_fw_reg_flags(reg_rule->flags);
+  		flags |= ath11k_map_fw_phy_flags(reg_info->phybitmap);
+  
+@@ -215,7 +208,7 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+  				       reg_rule->start_freq,
+  				       reg_rule->end_freq, max_bw,
+  				       reg_rule->ant_gain, reg_rule->reg_power,
+-@@ -759,7 +631,7 @@ ath11k_reg_build_regd(struct ath11k_base
++@@ -712,7 +589,7 @@ ath11k_reg_build_regd(struct ath11k_base
+  		    reg_info->dfs_region == ATH11K_DFS_REG_ETSI &&
+  		    (reg_rule->end_freq > ETSI_WEATHER_RADAR_BAND_LOW &&
+  		    reg_rule->start_freq < ETSI_WEATHER_RADAR_BAND_HIGH)){
+@@ -224,7 +217,7 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+  							     reg_rule, &i,
+  							     flags, max_bw);
+  			continue;
+-@@ -770,51 +642,23 @@ ath11k_reg_build_regd(struct ath11k_base
++@@ -723,37 +600,20 @@ ath11k_reg_build_regd(struct ath11k_base
+  				   "\t%d. (%d - %d @ %d) (%d, %d) (%d ms) (FLAGS %d) (%d, %d)\n",
+  				   i + 1, reg_rule->start_freq, reg_rule->end_freq,
+  				   max_bw, reg_rule->ant_gain, reg_rule->reg_power,
+@@ -243,8 +236,7 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+  	}
+  
+ -	tmp_regd->n_reg_rules = i;
+-+	new_regd->n_reg_rules = i;
+- 
++-
+ -	if (intersect) {
+ -		default_regd = ab->default_regd[reg_info->phy_id];
+ -
+@@ -260,11 +252,29 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+ -	} else {
+ -		new_regd = tmp_regd;
+ -	}
+--
+++	new_regd->n_reg_rules = i;
++ 
+ -ret:
+  	return new_regd;
+  }
+  
++--- a/drivers/net/wireless/ath/ath11k/reg.h
+++++ b/drivers/net/wireless/ath/ath11k/reg.h
++@@ -33,7 +33,7 @@ void ath11k_reg_free(struct ath11k_base
++ void ath11k_regd_update_work(struct work_struct *work);
++ struct ieee80211_regdomain *
++ ath11k_reg_build_regd(struct ath11k_base *ab,
++-		      struct cur_regulatory_info *reg_info, bool intersect);
+++		      struct cur_regulatory_info *reg_info);
++ int ath11k_regd_update(struct ath11k *ar);
++ int ath11k_reg_update_chan_list(struct ath11k *ar, bool wait);
++ #endif
++--- a/drivers/net/wireless/ath/ath11k/wmi.c
+++++ b/drivers/net/wireless/ath/ath11k/wmi.c
++@@ -7060,24 +7060,12 @@ static void ath11k_wmi_htc_tx_complete(s
++ 		wake_up(&wmi->tx_ce_desc_wq);
++ }
++ 
+ -static bool ath11k_reg_is_world_alpha(char *alpha)
+ -{
+ -	if (alpha[0] == '0' && alpha[1] == '0')
+@@ -276,20 +286,20 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+ -	return false;
+ -}
+ -
+- static enum wmi_vdev_type ath11k_reg_get_ar_vdev_type(struct ath11k *ar)
+- {
+- 	struct ath11k_vif *arvif;
+-@@ -837,7 +681,6 @@ int ath11k_reg_handle_chan_list(struct a
+- 				enum ieee80211_ap_reg_power power_type)
++static int ath11k_reg_chan_list_event(struct ath11k_base *ab,
++				struct sk_buff *skb,
++				enum wmi_reg_chan_list_cmd_type id)
++
+  {
+- 	struct ieee80211_regdomain *regd;
++	struct cur_regulatory_info *reg_info = NULL;
++	struct ieee80211_regdomain *regd = NULL;
+ -	bool intersect = false;
+- 	int pdev_idx;
++	int ret = 0, pdev_idx, i, j;
+  	struct ath11k *ar;
+- 	enum wmi_vdev_type vdev_type;
+-@@ -889,24 +732,14 @@ int ath11k_reg_handle_chan_list(struct a
++
++@@ -7141,17 +7129,7 @@ static int ath11k_reg_chan_list_event(st
+  		    (char *)reg_info->alpha2, 2))
+- 		goto retfail;
++		goto mem_free;
+  
+ -	/* Intersect new rules with default regd if a new country setting was
+ -	 * requested, i.e a default regd was already set during initialization
+@@ -301,28 +311,8 @@ Signed-off-by: Aditya Kumar Singh <quic_adisi@quicinc.com>
+ -	    !ath11k_reg_is_world_alpha((char *)reg_info->alpha2))
+ -		intersect = true;
+ -
+- 	ar = ab->pdevs[pdev_idx].ar;
+- 	vdev_type = ath11k_reg_get_ar_vdev_type(ar);
+- 
+- 	ath11k_dbg(ab, ATH11K_DBG_WMI,
+--		   "wmi handle chan list power type %d vdev type %d intersect %d\n",
+--		   power_type, vdev_type, intersect);
+-+		   "wmi handle chan list power type %d vdev type %d\n",
+-+		   power_type, vdev_type);
+- 
+--	regd = ath11k_reg_build_regd(ab, reg_info, intersect, vdev_type, power_type);
+-+	regd = ath11k_reg_build_regd(ab, reg_info, vdev_type, power_type);
++-	regd = ath11k_reg_build_regd(ab, reg_info, intersect);
+++	regd = ath11k_reg_build_regd(ab, reg_info);
+  	if (!regd) {
+  		ath11k_warn(ab, "failed to build regd from reg_info\n");
+  		goto fallback;
+---- a/drivers/net/wireless/ath/ath11k/reg.h
+-+++ b/drivers/net/wireless/ath/ath11k/reg.h
+-@@ -35,7 +35,7 @@ void ath11k_reg_free(struct ath11k_base
+- void ath11k_regd_update_work(struct work_struct *work);
+- struct ieee80211_regdomain *
+- ath11k_reg_build_regd(struct ath11k_base *ab,
+--		      struct cur_regulatory_info *reg_info, bool intersect,
+-+		      struct cur_regulatory_info *reg_info,
+- 		      enum wmi_vdev_type vdev_type,
+- 		      enum ieee80211_ap_reg_power power_type);
+- int ath11k_regd_update(struct ath11k *ar);
+diff --git a/package/kernel/mac80211/patches/ath9k/512-ath9k_channelbw_debugfs.patch b/package/kernel/mac80211/patches/ath9k/512-ath9k_channelbw_debugfs.patch
+index b96f60cde683..1976c0bc1182 100644
+--- a/package/kernel/mac80211/patches/ath9k/512-ath9k_channelbw_debugfs.patch
++++ b/package/kernel/mac80211/patches/ath9k/512-ath9k_channelbw_debugfs.patch
+@@ -10,7 +10,7 @@
+  			   sc->debug.debugfs_phy, &sc->sc_ah->gpio_mask);
+ --- a/drivers/net/wireless/ath/ath.h
+ +++ b/drivers/net/wireless/ath/ath.h
+-@@ -151,6 +151,7 @@ struct ath_common {
++@@ -153,6 +153,7 @@ struct ath_common {
+  	int debug_mask;
+  	enum ath_device_state state;
+  	unsigned long op_flags;
+diff --git a/package/kernel/mac80211/patches/ath9k/531-ath9k_extra_platform_leds.patch b/package/kernel/mac80211/patches/ath9k/531-ath9k_extra_platform_leds.patch
+index 1055bd335c1d..8ed7ad8a09a1 100644
+--- a/package/kernel/mac80211/patches/ath9k/531-ath9k_extra_platform_leds.patch
++++ b/package/kernel/mac80211/patches/ath9k/531-ath9k_extra_platform_leds.patch
+@@ -1,3 +1,15 @@
++--- a/include/linux/ath9k_platform.h
+++++ b/include/linux/ath9k_platform.h
++@@ -46,6 +46,9 @@ struct ath9k_platform_data {
++ 	int (*external_reset)(void);
++ 
++ 	bool use_eeprom;
+++
+++	int num_leds;
+++	const struct gpio_led *leds;
++ };
++ 
++ #endif /* _LINUX_ATH9K_PLATFORM_H */
+ --- a/drivers/net/wireless/ath/ath9k/gpio.c
+ +++ b/drivers/net/wireless/ath/ath9k/gpio.c
+ @@ -15,6 +15,7 @@
+diff --git a/package/kernel/mac80211/patches/ath9k/542-ath9k_debugfs_diag.patch b/package/kernel/mac80211/patches/ath9k/542-ath9k_debugfs_diag.patch
+index f08301c7f4f2..2f943f6189ce 100644
+--- a/package/kernel/mac80211/patches/ath9k/542-ath9k_debugfs_diag.patch
++++ b/package/kernel/mac80211/patches/ath9k/542-ath9k_debugfs_diag.patch
+@@ -125,7 +125,7 @@
+  		REG_SET_BIT(ah, AR_BTCOEX_WL_LNADIV, AR_BTCOEX_WL_LNADIV_FORCE_ON);
+ --- a/drivers/net/wireless/ath/ath9k/main.c
+ +++ b/drivers/net/wireless/ath/ath9k/main.c
+-@@ -537,6 +537,11 @@ irqreturn_t ath_isr(int irq, void *dev)
++@@ -538,6 +538,11 @@ irqreturn_t ath_isr(int irq, void *dev)
+  		return IRQ_HANDLED;
+  	}
+  
+diff --git a/package/kernel/mac80211/patches/ath9k/543-ath9k_entropy_from_adc.patch b/package/kernel/mac80211/patches/ath9k/543-ath9k_entropy_from_adc.patch
+index 8967d59a408a..183117152a86 100644
+--- a/package/kernel/mac80211/patches/ath9k/543-ath9k_entropy_from_adc.patch
++++ b/package/kernel/mac80211/patches/ath9k/543-ath9k_entropy_from_adc.patch
+@@ -18,7 +18,7 @@
+  	void (*spectral_scan_trigger)(struct ath_hw *ah);
+ --- a/drivers/net/wireless/ath/ath9k/ar9003_phy.c
+ +++ b/drivers/net/wireless/ath/ath9k/ar9003_phy.c
+-@@ -1915,6 +1915,26 @@ void ar9003_hw_init_rate_txpower(struct
++@@ -1918,6 +1918,26 @@ void ar9003_hw_init_rate_txpower(struct
+  	}
+  }
+  
+@@ -45,7 +45,7 @@
+  void ar9003_hw_attach_phy_ops(struct ath_hw *ah)
+  {
+  	struct ath_hw_private_ops *priv_ops = ath9k_hw_private_ops(ah);
+-@@ -1951,6 +1971,7 @@ void ar9003_hw_attach_phy_ops(struct ath
++@@ -1954,6 +1974,7 @@ void ar9003_hw_attach_phy_ops(struct ath
+  	priv_ops->set_radar_params = ar9003_hw_set_radar_params;
+  	priv_ops->fast_chan_change = ar9003_hw_fast_chan_change;
+  
+diff --git a/package/kernel/mac80211/patches/ath9k/545-ath9k_ani_ws_detect.patch b/package/kernel/mac80211/patches/ath9k/545-ath9k_ani_ws_detect.patch
+index 6027741cd809..d3bf07ff9220 100644
+--- a/package/kernel/mac80211/patches/ath9k/545-ath9k_ani_ws_detect.patch
++++ b/package/kernel/mac80211/patches/ath9k/545-ath9k_ani_ws_detect.patch
+@@ -79,7 +79,7 @@
+  static const u8 ofdm2pwr[] = {
+  	ALL_TARGET_LEGACY_6_24,
+  	ALL_TARGET_LEGACY_6_24,
+-@@ -1065,11 +1051,6 @@ static bool ar9003_hw_ani_control(struct
++@@ -1068,11 +1054,6 @@ static bool ar9003_hw_ani_control(struct
+  	struct ath_common *common = ath9k_hw_common(ah);
+  	struct ath9k_channel *chan = ah->curchan;
+  	struct ar5416AniState *aniState = &ah->ani;
+@@ -91,7 +91,7 @@
+  	s32 value, value2;
+  
+  	switch (cmd & ah->ani_function) {
+-@@ -1083,61 +1064,6 @@ static bool ar9003_hw_ani_control(struct
++@@ -1086,61 +1067,6 @@ static bool ar9003_hw_ani_control(struct
+  		 */
+  		u32 on = param ? 1 : 0;
+  
+diff --git a/package/kernel/mac80211/patches/ath9k/549-ath9k_enable_gpio_buttons.patch b/package/kernel/mac80211/patches/ath9k/549-ath9k_enable_gpio_buttons.patch
+index d164d8903149..0269e0c458aa 100644
+--- a/package/kernel/mac80211/patches/ath9k/549-ath9k_enable_gpio_buttons.patch
++++ b/package/kernel/mac80211/patches/ath9k/549-ath9k_enable_gpio_buttons.patch
+@@ -128,3 +128,16 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+  	if (pdata && pdata->leds && pdata->num_leds)
+  		for (i = 0; i < pdata->num_leds; i++) {
++--- a/include/linux/ath9k_platform.h
+++++ b/include/linux/ath9k_platform.h
++@@ -49,6 +49,10 @@ struct ath9k_platform_data {
++ 
++ 	int num_leds;
++ 	const struct gpio_led *leds;
+++
+++	unsigned num_btns;
+++	const struct gpio_keys_button *btns;
+++	unsigned btn_poll_interval;
++ };
++ 
++ #endif /* _LINUX_ATH9K_PLATFORM_H */
+diff --git a/package/kernel/mac80211/patches/ath9k/551-ath9k_ubnt_uap_plus_hsr.patch b/package/kernel/mac80211/patches/ath9k/551-ath9k_ubnt_uap_plus_hsr.patch
+index 3ccd3fc4871f..efd2932446d7 100644
+--- a/package/kernel/mac80211/patches/ath9k/551-ath9k_ubnt_uap_plus_hsr.patch
++++ b/package/kernel/mac80211/patches/ath9k/551-ath9k_ubnt_uap_plus_hsr.patch
+@@ -339,7 +339,7 @@
+  
+  static void ath9k_flush(struct ieee80211_hw *hw, struct ieee80211_vif *vif,
+  			u32 queues, bool drop);
+-@@ -658,6 +659,7 @@ void ath_reset_work(struct work_struct *
++@@ -659,6 +660,7 @@ void ath_reset_work(struct work_struct *
+  static int ath9k_start(struct ieee80211_hw *hw)
+  {
+  	struct ath_softc *sc = hw->priv;
+@@ -347,7 +347,7 @@
+  	struct ath_hw *ah = sc->sc_ah;
+  	struct ath_common *common = ath9k_hw_common(ah);
+  	struct ieee80211_channel *curchan = sc->cur_chan->chandef.chan;
+-@@ -736,6 +738,11 @@ static int ath9k_start(struct ieee80211_
++@@ -737,6 +739,11 @@ static int ath9k_start(struct ieee80211_
+  					  AR_GPIO_OUTPUT_MUX_AS_OUTPUT);
+  	}
+  
+@@ -371,7 +371,7 @@
+  
+ --- a/local-symbols
+ +++ b/local-symbols
+-@@ -123,6 +123,7 @@ ATH9K_WOW=
++@@ -128,6 +128,7 @@ ATH9K_WOW=
+  ATH9K_RFKILL=
+  ATH9K_CHANNEL_CONTEXT=
+  ATH9K_PCOEM=
+@@ -400,4 +400,4 @@
+ +
+  config ATH9K_DEBUGFS
+  	bool "Atheros ath9k debugging"
+- 	depends on ATH9K && DEBUG_FS && MAC80211_DEBUGFS
++ 	depends on ATH9K && DEBUG_FS
+diff --git a/package/kernel/mac80211/patches/ath9k/552-ath9k-ahb_of.patch b/package/kernel/mac80211/patches/ath9k/552-ath9k-ahb_of.patch
+index 3adc8bb8d684..99a9b9c3df52 100644
+--- a/package/kernel/mac80211/patches/ath9k/552-ath9k-ahb_of.patch
++++ b/package/kernel/mac80211/patches/ath9k/552-ath9k-ahb_of.patch
+@@ -209,7 +209,7 @@
+  static int ath_ahb_probe(struct platform_device *pdev)
+  {
+  	void __iomem *mem;
+-@@ -80,6 +274,17 @@ static int ath_ahb_probe(struct platform
++@@ -80,6 +318,17 @@ static int ath_ahb_probe(struct platform
+  	int ret = 0;
+  	struct ath_hw *ah;
+  	char hw_name[64];
+@@ -227,7 +227,7 @@
+  
+  	if (!dev_get_platdata(&pdev->dev)) {
+  		dev_err(&pdev->dev, "no platform data specified\n");
+-@@ -118,17 +323,23 @@ static int ath_ahb_probe(struct platform
++@@ -118,13 +367,16 @@ static int ath_ahb_probe(struct platform
+  	sc->mem = mem;
+  	sc->irq = irq;
+  
+@@ -245,15 +245,18 @@
+  	if (ret) {
+  		dev_err(&pdev->dev, "failed to initialize device\n");
+  		goto err_irq;
++@@ -155,6 +407,9 @@ static int ath_ahb_remove(struct platfor
++ 		free_irq(sc->irq, sc);
++ 		ieee80211_free_hw(sc->hw);
+  	}
+ +#ifdef CONFIG_OF
+ +	pdev->dev.platform_data = NULL;
+ +#endif
+  
+- 	ah = sc->sc_ah;
+- 	ath9k_hw_name(ah, hw_name, sizeof(hw_name));
+-@@ -162,6 +373,9 @@ static struct platform_driver ath_ahb_dr
+- 	.remove_new = ath_ahb_remove,
++ 	return 0;
++ }
++@@ -164,6 +419,9 @@ static struct platform_driver ath_ahb_dr
++ 	.remove     = ath_ahb_remove,
+  	.driver		= {
+  		.name	= "ath9k",
+ +#ifdef CONFIG_OF
+diff --git a/package/kernel/mac80211/patches/brcm/810-b43-gpio-mask-module-option.patch b/package/kernel/mac80211/patches/brcm/810-b43-gpio-mask-module-option.patch
+index 295a4cca7389..09ef50526fab 100644
+--- a/package/kernel/mac80211/patches/brcm/810-b43-gpio-mask-module-option.patch
++++ b/package/kernel/mac80211/patches/brcm/810-b43-gpio-mask-module-option.patch
+@@ -22,7 +22,7 @@
+  static int modparam_bad_frames_preempt;
+  module_param_named(bad_frames_preempt, modparam_bad_frames_preempt, int, 0444);
+  MODULE_PARM_DESC(bad_frames_preempt,
+-@@ -2870,10 +2875,10 @@ static int b43_gpio_init(struct b43_wlde
++@@ -2869,10 +2874,10 @@ static int b43_gpio_init(struct b43_wlde
+  	u32 mask, set;
+  
+  	b43_maskset32(dev, B43_MMIO_MACCTL, ~B43_MACCTL_GPOUTSMSK, 0);
+diff --git a/package/kernel/mac80211/patches/brcm/812-b43-add-antenna-control.patch b/package/kernel/mac80211/patches/brcm/812-b43-add-antenna-control.patch
+index e9f915d2d9af..22b67c49d8e8 100644
+--- a/package/kernel/mac80211/patches/brcm/812-b43-add-antenna-control.patch
++++ b/package/kernel/mac80211/patches/brcm/812-b43-add-antenna-control.patch
+@@ -9,7 +9,7 @@
+  	antenna = b43_antenna_to_phyctl(antenna);
+  	ctl = b43_shm_read16(dev, B43_SHM_SHARED, B43_SHM_SH_BEACPHYCTL);
+  	/* We can't send beacons with short preamble. Would get PHY errors. */
+-@@ -3285,8 +3285,8 @@ static int b43_chip_init(struct b43_wlde
++@@ -3284,8 +3284,8 @@ static int b43_chip_init(struct b43_wlde
+  
+  	/* Select the antennae */
+  	if (phy->ops->set_rx_antenna)
+@@ -20,7 +20,7 @@
+  
+  	if (phy->type == B43_PHYTYPE_B) {
+  		value16 = b43_read16(dev, 0x005E);
+-@@ -3988,7 +3988,6 @@ static int b43_op_config(struct ieee8021
++@@ -3986,7 +3986,6 @@ static int b43_op_config(struct ieee8021
+  	struct b43_wldev *dev = wl->current_dev;
+  	struct b43_phy *phy = &dev->phy;
+  	struct ieee80211_conf *conf = &hw->conf;
+@@ -28,7 +28,7 @@
+  	int err = 0;
+  
+  	mutex_lock(&wl->mutex);
+-@@ -4031,11 +4030,9 @@ static int b43_op_config(struct ieee8021
++@@ -4029,11 +4028,9 @@ static int b43_op_config(struct ieee8021
+  	}
+  
+  	/* Antennas for RX and management frame TX. */
+@@ -42,7 +42,7 @@
+  
+  	if (wl->radio_enabled != phy->radio_on) {
+  		if (wl->radio_enabled) {
+-@@ -5178,6 +5175,47 @@ static int b43_op_get_survey(struct ieee
++@@ -5176,6 +5173,47 @@ static int b43_op_get_survey(struct ieee
+  	return 0;
+  }
+  
+@@ -88,9 +88,9 @@
+ +}
+ +
+  static const struct ieee80211_ops b43_hw_ops = {
+- 	.add_chanctx = ieee80211_emulate_add_chanctx,
+- 	.remove_chanctx = ieee80211_emulate_remove_chanctx,
+-@@ -5204,6 +5242,8 @@ static const struct ieee80211_ops b43_hw
++ 	.tx			= b43_op_tx,
++ 	.wake_tx_queue		= ieee80211_handle_wake_tx_queue,
++@@ -5198,6 +5236,8 @@ static const struct ieee80211_ops b43_hw
+  	.sw_scan_complete	= b43_op_sw_scan_complete_notifier,
+  	.get_survey		= b43_op_get_survey,
+  	.rfkill_poll		= b43_rfkill_poll,
+@@ -99,7 +99,7 @@
+  };
+  
+  /* Hard-reset the chip. Do not call this directly.
+-@@ -5505,6 +5545,8 @@ static int b43_one_core_attach(struct b4
++@@ -5499,6 +5539,8 @@ static int b43_one_core_attach(struct b4
+  	if (!wldev)
+  		goto out;
+  
+@@ -108,7 +108,7 @@
+  	wldev->use_pio = b43_modparam_pio;
+  	wldev->dev = dev;
+  	wldev->wl = wl;
+-@@ -5596,6 +5638,9 @@ static struct b43_wl *b43_wireless_init(
++@@ -5590,6 +5632,9 @@ static struct b43_wl *b43_wireless_init(
+  
+  	wiphy_ext_feature_set(hw->wiphy, NL80211_EXT_FEATURE_CQM_RSSI_LIST);
+  
+diff --git a/package/kernel/mac80211/patches/brcm/814-b43-only-use-gpio-0-1-for-led.patch b/package/kernel/mac80211/patches/brcm/814-b43-only-use-gpio-0-1-for-led.patch
+index f7aa413208fa..9cb0a32fd406 100644
+--- a/package/kernel/mac80211/patches/brcm/814-b43-only-use-gpio-0-1-for-led.patch
++++ b/package/kernel/mac80211/patches/brcm/814-b43-only-use-gpio-0-1-for-led.patch
+@@ -1,6 +1,6 @@
+ --- a/drivers/net/wireless/broadcom/b43/main.c
+ +++ b/drivers/net/wireless/broadcom/b43/main.c
+-@@ -2887,6 +2887,14 @@ static int b43_gpio_init(struct b43_wlde
++@@ -2886,6 +2886,14 @@ static int b43_gpio_init(struct b43_wlde
+  	} else if (dev->dev->chip_id == 0x5354) {
+  		/* Don't allow overtaking buttons GPIOs */
+  		set &= 0x2; /* 0x2 is LED GPIO on BCM5354 */
+diff --git a/package/kernel/mac80211/patches/build/001-fix_build.patch b/package/kernel/mac80211/patches/build/001-fix_build.patch
+index 085eae3cd3b4..8f63d36e2e86 100644
+--- a/package/kernel/mac80211/patches/build/001-fix_build.patch
++++ b/package/kernel/mac80211/patches/build/001-fix_build.patch
+@@ -27,7 +27,7 @@
+  	@set -e ; test -f local-symbols || (						\
+  	echo "/--------------"								;\
+  	echo "| You shouldn't run make in the backports tree, but only in"		;\
+-@@ -60,57 +62,62 @@ mrproper:
++@@ -60,58 +62,62 @@ mrproper:
+  	echo "| (that isn't currently running.)"					;\
+  	echo "\\--"									;\
+  	false)
+@@ -56,12 +56,13 @@
+ -			done								\
+ -		) > Kconfig.kernel							;\
+ -		kver=$$($(MAKE) --no-print-directory -C $(KLIB_BUILD) M=$(BACKPORT_DIR)	\
+--			kernelversion |	sed 's/^\(\([3-6]\|2\.6\)\.[0-9]\+\).*/\1/;t;d');\
++-			kernelversion |	sed 's/^\(\([3-5]\|2\.6\)\.[0-9]\+\).*/\1/;t;d');\
+ -		test "$$kver" != "" || echo "Kernel version parse failed!"		;\
+ -		test "$$kver" != ""							;\
++-		kvers="$$(seq 14 39 | sed 's/^/2.6./')"					;\
++-		kvers="$$kvers $$(seq 0 19 | sed 's/^/3./')"				;\
+ -		kvers="$$kvers $$(seq 0 20 | sed 's/^/4./')"				;\
+--		kvers="$$kvers $$(seq 0 19 | sed 's/^/5./')"				;\
+--		kvers="$$kvers $$(seq 0 20 | sed 's/^/6./')"				;\
++-		kvers="$$kvers $$(seq 0 99 | sed 's/^/5./')"				;\
+ -		print=0									;\
+ -		for v in $$kvers ; do							\
+ -			if [ "$$print" = "1" ] ; then					\
+@@ -111,13 +112,14 @@
+ +	@echo " done."
+ +
+ +Kconfig.versions: Kconfig.kernel
+-+	@kver=$$($(MAKE) --no-print-directory -C $(KLIB_BUILD) M=$(BACKPORT_DIR)	\
+-+		kernelversion |	sed 's/^\(\([3-6]\|2\.6\)\.[0-9]\+\).*/\1/;t;d');\
+++	@kver=$$($(MAKE) --no-print-directory -C $(KLIB_BUILD) M=$(BACKPORT_DIR) \
+++		kernelversion |	sed 's/^\(\([3-5]\|2\.6\)\.[0-9]\+\).*/\1/;t;d');\
+ +	test "$$kver" != "" || echo "Kernel version parse failed!"		;\
+ +	test "$$kver" != ""							;\
+++	kvers="$$(seq 14 39 | sed 's/^/2.6./')"					;\
+++	kvers="$$kvers $$(seq 0 19 | sed 's/^/3./')"				;\
+ +	kvers="$$kvers $$(seq 0 20 | sed 's/^/4./')"				;\
+-+	kvers="$$kvers $$(seq 0 19 | sed 's/^/5./')"				;\
+-+	kvers="$$kvers $$(seq 0 20 | sed 's/^/6./')"				;\
+++	kvers="$$kvers $$(seq 0 99 | sed 's/^/5./')"				;\
+ +	print=0									;\
+ +	for v in $$kvers ; do							\
+ +		if [ "$$print" = "1" ] ; then					\
+@@ -125,9 +127,8 @@
+ +			echo "    def_bool y"					;\
+ +		fi								;\
+ +		if [ "$$v" = "$$kver" ] ; then print=1 ; fi			;\
+-+	done > Kconfig.versions							;\
+-+	# RHEL as well, sadly we need to grep for it				;\
+-+	RHEL_MAJOR=$$(grep '^RHEL_MAJOR' $(KERNEL_MAKEFILE) | 			\
+++	done > $@
+++	@RHEL_MAJOR=$$(grep '^RHEL_MAJOR' $(KERNEL_MAKEFILE) | 			\
+ +				sed 's/.*=\s*\([0-9]*\)/\1/;t;d')		;\
+ +	RHEL_MINOR=$$(grep '^RHEL_MINOR' $(KERNEL_MAKEFILE) | 			\
+ +				sed 's/.*=\s*\([0-9]*\)/\1/;t;d')		;\
+diff --git a/package/kernel/mac80211/patches/build/100-backports-drop-QRTR-and-MHI.patch b/package/kernel/mac80211/patches/build/100-backports-drop-QRTR-and-MHI.patch
+index f4dc5508b115..32ad31ac74fa 100644
+--- a/package/kernel/mac80211/patches/build/100-backports-drop-QRTR-and-MHI.patch
++++ b/package/kernel/mac80211/patches/build/100-backports-drop-QRTR-and-MHI.patch
+@@ -32,7 +32,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  source "$BACKPORT_DIR/drivers/net/usb/Kconfig"
+ --- a/Makefile.kernel
+ +++ b/Makefile.kernel
+-@@ -38,9 +38,7 @@ obj-y += compat/
++@@ -39,9 +39,7 @@ obj-y += compat/
+  
+  obj-$(CPTCFG_CFG80211) += net/wireless/
+  obj-$(CPTCFG_MAC80211) += net/mac80211/
+@@ -59,7 +59,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+  	  This module adds support for PCIE bus
+ --- a/local-symbols
+ +++ b/local-symbols
+-@@ -59,14 +59,6 @@ MAC80211_MESH_PS_DEBUG=
++@@ -65,14 +65,6 @@ MAC80211_MESH_PS_DEBUG=
+  MAC80211_TDLS_DEBUG=
+  MAC80211_DEBUG_COUNTERS=
+  MAC80211_STA_HASH_MAX_SIZE=
+@@ -73,4 +73,4 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
+ -MHI_BUS_EP=
+  QCOM_AOSS_QMP=
+  QCOM_COMMAND_DB=
+- QCOM_GENI_SE=
++ QCOM_CPR=
+diff --git a/package/kernel/mac80211/patches/mwl/700-mwl8k-missing-pci-id-for-WNR854T.patch b/package/kernel/mac80211/patches/mwl/700-mwl8k-missing-pci-id-for-WNR854T.patch
+index 7baab80d2452..11536651b5e3 100644
+--- a/package/kernel/mac80211/patches/mwl/700-mwl8k-missing-pci-id-for-WNR854T.patch
++++ b/package/kernel/mac80211/patches/mwl/700-mwl8k-missing-pci-id-for-WNR854T.patch
+@@ -1,6 +1,6 @@
+ --- a/drivers/net/wireless/marvell/mwl8k.c
+ +++ b/drivers/net/wireless/marvell/mwl8k.c
+-@@ -5716,6 +5716,7 @@ MODULE_FIRMWARE("mwl8k/fmimage_8366.fw")
++@@ -5703,6 +5703,7 @@ MODULE_FIRMWARE("mwl8k/fmimage_8366.fw")
+  MODULE_FIRMWARE(MWL8K_8366_AP_FW(MWL8K_8366_AP_FW_API));
+  
+  static const struct pci_device_id mwl8k_pci_id_table[] = {
+diff --git a/package/kernel/mac80211/patches/mwl/940-mwl8k_init_devices_synchronously.patch b/package/kernel/mac80211/patches/mwl/940-mwl8k_init_devices_synchronously.patch
+index d021b1e40b9b..c8d24283aad9 100644
+--- a/package/kernel/mac80211/patches/mwl/940-mwl8k_init_devices_synchronously.patch
++++ b/package/kernel/mac80211/patches/mwl/940-mwl8k_init_devices_synchronously.patch
+@@ -1,6 +1,6 @@
+ --- a/drivers/net/wireless/marvell/mwl8k.c
+ +++ b/drivers/net/wireless/marvell/mwl8k.c
+-@@ -6302,6 +6302,8 @@ static int mwl8k_probe(struct pci_dev *p
++@@ -6289,6 +6289,8 @@ static int mwl8k_probe(struct pci_dev *p
+  
+  	priv->running_bsses = 0;
+  
+@@ -9,7 +9,7 @@
+  	return rc;
+  
+  err_stop_firmware:
+-@@ -6335,8 +6337,6 @@ static void mwl8k_remove(struct pci_dev
++@@ -6322,8 +6324,6 @@ static void mwl8k_remove(struct pci_dev
+  		return;
+  	priv = hw->priv;
+  
+diff --git a/package/kernel/mac80211/patches/mwl/950-mwifiex-Print-stringified-name-of-command-in-error-l.patch b/package/kernel/mac80211/patches/mwl/950-mwifiex-Print-stringified-name-of-command-in-error-l.patch
+index 93a213265c64..a1c61128c8d0 100644
+--- a/package/kernel/mac80211/patches/mwl/950-mwifiex-Print-stringified-name-of-command-in-error-l.patch
++++ b/package/kernel/mac80211/patches/mwl/950-mwifiex-Print-stringified-name-of-command-in-error-l.patch
+@@ -139,7 +139,7 @@ Signed-off-by: Pali Rohár <pali@kernel.org>
+  			mwifiex_init_fw_complete(adapter);
+  			return -1;
+  		} else if (adapter->last_init_cmd == cmdresp_no)
+-@@ -1287,8 +1367,8 @@ mwifiex_process_sleep_confirm_resp(struc
++@@ -1273,8 +1353,8 @@ mwifiex_process_sleep_confirm_resp(struc
+  
+  	if (command != HostCmd_CMD_802_11_PS_MODE_ENH) {
+  		mwifiex_dbg(adapter, ERROR,
+@@ -152,7 +152,7 @@ Signed-off-by: Pali Rohár <pali@kernel.org>
+  
+ --- a/drivers/net/wireless/marvell/mwifiex/main.h
+ +++ b/drivers/net/wireless/marvell/mwifiex/main.h
+-@@ -1100,6 +1100,8 @@ void mwifiex_cancel_all_pending_cmd(stru
++@@ -1086,6 +1086,8 @@ void mwifiex_cancel_all_pending_cmd(stru
+  void mwifiex_cancel_pending_scan_cmd(struct mwifiex_adapter *adapter);
+  void mwifiex_cancel_scan(struct mwifiex_adapter *adapter);
+  
+diff --git a/package/kernel/mac80211/patches/rt2x00/602-01-wifi-rt2x00-Add-support-for-loading-EEPROM-from-user.patch b/package/kernel/mac80211/patches/rt2x00/602-01-wifi-rt2x00-Add-support-for-loading-EEPROM-from-user.patch
+index f3c8ddd4f653..72a13255d010 100644
+--- a/package/kernel/mac80211/patches/rt2x00/602-01-wifi-rt2x00-Add-support-for-loading-EEPROM-from-user.patch
++++ b/package/kernel/mac80211/patches/rt2x00/602-01-wifi-rt2x00-Add-support-for-loading-EEPROM-from-user.patch
+@@ -21,7 +21,7 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+ 
+ --- a/local-symbols
+ +++ b/local-symbols
+-@@ -339,6 +339,7 @@ RT2X00_LIB_FIRMWARE=
++@@ -352,6 +352,7 @@ RT2X00_LIB_FIRMWARE=
+  RT2X00_LIB_CRYPTO=
+  RT2X00_LIB_LEDS=
+  RT2X00_LIB_DEBUGFS=
+@@ -89,7 +89,7 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+  /* Firmware functions */
+  static char *rt2800soc_get_firmware_name(struct rt2x00_dev *rt2x00dev)
+  {
+-@@ -172,7 +159,7 @@ static const struct rt2800_ops rt2800soc
++@@ -168,7 +155,7 @@ static const struct rt2800_ops rt2800soc
+  	.register_multiread	= rt2x00mmio_register_multiread,
+  	.register_multiwrite	= rt2x00mmio_register_multiwrite,
+  	.regbusy_read		= rt2x00mmio_regbusy_read,
+@@ -198,23 +198,11 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+  	rt2x00_set_chip_intf(rt2x00dev, RT2X00_CHIP_INTF_SOC);
+  
+  	retval = rt2x00soc_alloc_reg(rt2x00dev);
+---- a/drivers/net/wireless/ralink/rt2x00/rt2800pci.c
+-+++ b/drivers/net/wireless/ralink/rt2x00/rt2800pci.c
+-@@ -278,6 +278,9 @@ static int rt2800pci_read_eeprom(struct
+- {
+- 	int retval;
+- 
+-+	if (!rt2x00lib_read_eeprom(rt2x00dev))
+-+		return 0;
+-+
+- 	if (rt2800pci_efuse_detect(rt2x00dev))
+- 		retval = rt2800pci_read_eeprom_efuse(rt2x00dev);
+- 	else
+---- a/drivers/net/wireless/ralink/rt2x00/rt2800lib.h
+-+++ b/drivers/net/wireless/ralink/rt2x00/rt2800lib.h
+-@@ -270,4 +270,13 @@ void rt2800_get_txwi_rxwi_size(struct rt
+- 			       unsigned short *rxwi_size);
+- void rt2800_pre_reset_hw(struct rt2x00_dev *rt2x00dev);
++--- a/drivers/net/wireless/ralink/rt2x00/rt2x00soc.h
+++++ b/drivers/net/wireless/ralink/rt2x00/rt2x00soc.h
++@@ -26,4 +26,13 @@ int rt2x00soc_resume(struct platform_dev
++ #define rt2x00soc_resume	NULL
++ #endif /* CONFIG_PM */
+  
+ +/*
+ + * EEPROM file handlers.
+@@ -225,4 +213,4 @@ Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+ +#define rt2x00lib_read_eeprom	NULL
+ +#endif /* CPTCFG_RT2X00_LIB_EEPROM */
+ +
+- #endif /* RT2800LIB_H */
++ #endif /* RT2X00SOC_H */
+diff --git a/package/kernel/mac80211/patches/rt2x00/609-rt2x00-make-wmac-loadable-via-OF-on-rt288x-305x-SoC.patch b/package/kernel/mac80211/patches/rt2x00/609-rt2x00-make-wmac-loadable-via-OF-on-rt288x-305x-SoC.patch
+index de2cf2dca731..c06ed07030e7 100644
+--- a/package/kernel/mac80211/patches/rt2x00/609-rt2x00-make-wmac-loadable-via-OF-on-rt288x-305x-SoC.patch
++++ b/package/kernel/mac80211/patches/rt2x00/609-rt2x00-make-wmac-loadable-via-OF-on-rt288x-305x-SoC.patch
+@@ -13,7 +13,7 @@ Signed-off-by: John Crispin <blogic@openwrt.org>
+ 
+ --- a/drivers/net/wireless/ralink/rt2x00/rt2800soc.c
+ +++ b/drivers/net/wireless/ralink/rt2x00/rt2800soc.c
+-@@ -230,10 +230,17 @@ static int rt2800soc_probe(struct platfo
++@@ -226,10 +226,17 @@ static int rt2800soc_probe(struct platfo
+  	return rt2x00soc_probe(pdev, &rt2800soc_ops);
+  }
+  
+diff --git a/package/kernel/mac80211/patches/rt2x00/610-rt2x00-change-led-polarity-from-OF.patch b/package/kernel/mac80211/patches/rt2x00/610-rt2x00-change-led-polarity-from-OF.patch
+index 4a819039da0b..8ee4e6cafa6a 100644
+--- a/package/kernel/mac80211/patches/rt2x00/610-rt2x00-change-led-polarity-from-OF.patch
++++ b/package/kernel/mac80211/patches/rt2x00/610-rt2x00-change-led-polarity-from-OF.patch
+@@ -8,7 +8,7 @@
+  
+  #include "rt2x00.h"
+  #include "rt2800lib.h"
+-@@ -11282,6 +11283,17 @@ static int rt2800_init_eeprom(struct rt2
++@@ -11285,6 +11286,17 @@ static int rt2800_init_eeprom(struct rt2
+  	rt2800_init_led(rt2x00dev, &rt2x00dev->led_assoc, LED_TYPE_ASSOC);
+  	rt2800_init_led(rt2x00dev, &rt2x00dev->led_qual, LED_TYPE_QUALITY);
+  
+diff --git a/package/kernel/mac80211/patches/rt2x00/994-rt2x00-import-support-for-external-LNA-on-MT7620.patch b/package/kernel/mac80211/patches/rt2x00/994-rt2x00-import-support-for-external-LNA-on-MT7620.patch
+index 88a72fd03ec3..798bcb159c00 100644
+--- a/package/kernel/mac80211/patches/rt2x00/994-rt2x00-import-support-for-external-LNA-on-MT7620.patch
++++ b/package/kernel/mac80211/patches/rt2x00/994-rt2x00-import-support-for-external-LNA-on-MT7620.patch
+@@ -52,7 +52,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+  static const unsigned int rt2800_eeprom_map[EEPROM_WORD_COUNT] = {
+  	[EEPROM_CHIP_ID]		= 0x0000,
+  	[EEPROM_VERSION]		= 0x0001,
+-@@ -10428,8 +10446,10 @@ static void rt2800_restore_rf_bbp_rt6352
++@@ -10407,8 +10425,10 @@ static void rt2800_restore_rf_bbp_rt6352
+  static void rt2800_calibration_rt6352_stage1(struct rt2x00_dev *rt2x00dev)
+  {
+  	if (rt2x00_has_cap_external_pa(rt2x00dev) ||
+@@ -64,7 +64,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+  
+  	rt2800_r_calibration(rt2x00dev);
+  }
+-@@ -10453,6 +10473,8 @@ static void rt2800_calibration_rt6352_st
++@@ -10426,6 +10446,8 @@ static void rt2800_calibration_rt6352_st
+  	    !rt2x00_has_cap_external_lna_bg(rt2x00dev))
+  		return;
+  
+diff --git a/package/kernel/mac80211/patches/rt2x00/995-rt2x00-mt7620-introduce-accessors-for-CHIP_VER-register.patch b/package/kernel/mac80211/patches/rt2x00/995-rt2x00-mt7620-introduce-accessors-for-CHIP_VER-register.patch
+index cb7a3617eeca..19f1edc928bc 100644
+--- a/package/kernel/mac80211/patches/rt2x00/995-rt2x00-mt7620-introduce-accessors-for-CHIP_VER-register.patch
++++ b/package/kernel/mac80211/patches/rt2x00/995-rt2x00-mt7620-introduce-accessors-for-CHIP_VER-register.patch
+@@ -40,7 +40,7 @@
+  			const u8 arg0, const u8 arg1);
+ --- a/drivers/net/wireless/ralink/rt2x00/rt2800pci.c
+ +++ b/drivers/net/wireless/ralink/rt2x00/rt2800pci.c
+-@@ -289,6 +289,10 @@ static int rt2800pci_read_eeprom(struct
++@@ -286,6 +286,10 @@ static int rt2800pci_read_eeprom(struct
+  	return retval;
+  }
+  
+@@ -49,9 +49,9 @@
+ +static int rt2800pci_get_chipeco(void) { return 0; }
+ +
+  static const struct ieee80211_ops rt2800pci_mac80211_ops = {
+- 	.add_chanctx = ieee80211_emulate_add_chanctx,
+- 	.remove_chanctx = ieee80211_emulate_remove_chanctx,
+-@@ -336,6 +340,9 @@ static const struct rt2800_ops rt2800pci
++ 	.tx			= rt2x00mac_tx,
++ 	.wake_tx_queue		= ieee80211_handle_wake_tx_queue,
++@@ -329,6 +333,9 @@ static const struct rt2800_ops rt2800pci
+  	.drv_init_registers	= rt2800mmio_init_registers,
+  	.drv_get_txwi		= rt2800mmio_get_txwi,
+  	.drv_get_dma_done	= rt2800mmio_get_dma_done,
+@@ -102,9 +102,9 @@
+ +#endif
+ +
+  static const struct ieee80211_ops rt2800soc_mac80211_ops = {
+- 	.add_chanctx = ieee80211_emulate_add_chanctx,
+- 	.remove_chanctx = ieee80211_emulate_remove_chanctx,
+-@@ -165,6 +192,9 @@ static const struct rt2800_ops rt2800soc
++ 	.tx			= rt2x00mac_tx,
++ 	.wake_tx_queue		= ieee80211_handle_wake_tx_queue,
++@@ -161,6 +188,9 @@ static const struct rt2800_ops rt2800soc
+  	.drv_init_registers	= rt2800mmio_init_registers,
+  	.drv_get_txwi		= rt2800mmio_get_txwi,
+  	.drv_get_dma_done	= rt2800mmio_get_dma_done,
+@@ -125,9 +125,9 @@
+ +static int rt2800usb_get_chipeco(void) { return 0; }
+ +
+  static const struct ieee80211_ops rt2800usb_mac80211_ops = {
+- 	.add_chanctx = ieee80211_emulate_add_chanctx,
+- 	.remove_chanctx = ieee80211_emulate_remove_chanctx,
+-@@ -676,6 +680,9 @@ static const struct rt2800_ops rt2800usb
++ 	.tx			= rt2x00mac_tx,
++ 	.wake_tx_queue		= ieee80211_handle_wake_tx_queue,
++@@ -672,6 +676,9 @@ static const struct rt2800_ops rt2800usb
+  	.drv_init_registers	= rt2800usb_init_registers,
+  	.drv_get_txwi		= rt2800usb_get_txwi,
+  	.drv_get_dma_done	= rt2800usb_get_dma_done,
+diff --git a/package/kernel/mac80211/patches/rt2x00/996-rt2x00-mt7620-differentiate-based-on-SoC-CHIP_VER.patch b/package/kernel/mac80211/patches/rt2x00/996-rt2x00-mt7620-differentiate-based-on-SoC-CHIP_VER.patch
+index eb0237a38938..03c317848af3 100644
+--- a/package/kernel/mac80211/patches/rt2x00/996-rt2x00-mt7620-differentiate-based-on-SoC-CHIP_VER.patch
++++ b/package/kernel/mac80211/patches/rt2x00/996-rt2x00-mt7620-differentiate-based-on-SoC-CHIP_VER.patch
+@@ -203,7 +203,7 @@
+  
+  	/* BBP for G band GLRT function (BBP_128 ~ BBP_221) */
+  	rt2800_bbp_glrt_write(rt2x00dev, 0, 0x00);
+-@@ -10404,6 +10434,9 @@ static void rt2800_restore_rf_bbp_rt6352
++@@ -10381,6 +10410,9 @@ static void rt2800_restore_rf_bbp_rt6352
+  		rt2800_register_write(rt2x00dev, RF_BYPASS3, 0x0);
+  	}
+  
+@@ -213,7 +213,7 @@
+  	if (rt2x00_has_cap_external_lna_bg(rt2x00dev)) {
+  		rt2800_rfcsr_write_chanreg(rt2x00dev, 14, 0x16);
+  		rt2800_rfcsr_write_chanreg(rt2x00dev, 17, 0x23);
+-@@ -10485,6 +10518,9 @@ static void rt2800_calibration_rt6352_st
++@@ -10458,6 +10490,9 @@ static void rt2800_calibration_rt6352_st
+  		rt2800_register_write(rt2x00dev, RF_BYPASS3, reg);
+  	}
+  
+@@ -223,7 +223,7 @@
+  	if (rt2x00_has_cap_external_lna_bg(rt2x00dev)) {
+  		rt2800_rfcsr_write_chanreg(rt2x00dev, 14, 0x66);
+  		rt2800_rfcsr_write_chanreg(rt2x00dev, 17, 0x20);
+-@@ -10575,31 +10611,36 @@ static void rt2800_init_rfcsr_6352(struc
++@@ -10548,31 +10583,36 @@ static void rt2800_init_rfcsr_6352(struc
+  	rt2800_rfcsr_write(rt2x00dev, 42, 0x5B);
+  	rt2800_rfcsr_write(rt2x00dev, 43, 0x00);
+  
+@@ -285,7 +285,7 @@
+  
+  	/* Initialize RF channel register to default value */
+  	rt2800_rfcsr_write_chanreg(rt2x00dev, 0, 0x03);
+-@@ -10665,63 +10706,71 @@ static void rt2800_init_rfcsr_6352(struc
++@@ -10638,63 +10678,71 @@ static void rt2800_init_rfcsr_6352(struc
+  
+  	rt2800_rfcsr_write_bank(rt2x00dev, 6, 45, 0xC5);
+  
+@@ -412,7 +412,7 @@
+  
+  	/* Initialize RF DC calibration register to default value */
+  	rt2800_rfcsr_write_dccal(rt2x00dev, 0, 0x47);
+-@@ -10784,12 +10833,17 @@ static void rt2800_init_rfcsr_6352(struc
++@@ -10757,12 +10805,17 @@ static void rt2800_init_rfcsr_6352(struc
+  	rt2800_rfcsr_write_dccal(rt2x00dev, 62, 0x00);
+  	rt2800_rfcsr_write_dccal(rt2x00dev, 63, 0x00);
+  
+diff --git a/package/kernel/mac80211/patches/subsys/110-mac80211_keep_keys_on_stop_ap.patch b/package/kernel/mac80211/patches/subsys/110-mac80211_keep_keys_on_stop_ap.patch
+index 68534f4e7b40..c79952771ccf 100644
+--- a/package/kernel/mac80211/patches/subsys/110-mac80211_keep_keys_on_stop_ap.patch
++++ b/package/kernel/mac80211/patches/subsys/110-mac80211_keep_keys_on_stop_ap.patch
+@@ -9,16 +9,11 @@ Used for AP+STA support in OpenWrt - preserve AP mode keys across STA reconnect
+ 
+ --- a/net/mac80211/cfg.c
+ +++ b/net/mac80211/cfg.c
+-@@ -1649,12 +1649,6 @@ static int ieee80211_stop_ap(struct wiph
++@@ -1635,7 +1635,6 @@ static int ieee80211_stop_ap(struct wiph
++	link_conf->bssid_indicator = 0;
+  
+- 	__sta_info_flush(sdata, true, link_id);
++	__sta_info_flush(sdata, true);
++-	ieee80211_free_keys(sdata, true);
+  
+--	ieee80211_remove_link_keys(link, &keys);
+--	if (!list_empty(&keys)) {
+--		synchronize_net();
+--		ieee80211_free_key_list(local, &keys);
+--	}
+--
+  	link_conf->enable_beacon = false;
+  	sdata->beacon_rate_set = false;
+- 	sdata->vif.cfg.ssid_len = 0;
+diff --git a/package/kernel/mac80211/patches/subsys/130-disable_auto_vif.patch b/package/kernel/mac80211/patches/subsys/130-disable_auto_vif.patch
+index b56531435c67..6dd3cbf608b2 100644
+--- a/package/kernel/mac80211/patches/subsys/130-disable_auto_vif.patch
++++ b/package/kernel/mac80211/patches/subsys/130-disable_auto_vif.patch
+@@ -1,9 +1,9 @@
+ --- a/net/mac80211/main.c
+ +++ b/net/mac80211/main.c
+-@@ -1585,24 +1585,6 @@ int ieee80211_register_hw(struct ieee802
+- 
+- 	ieee80211_check_wbrf_support(local);
+- 
++@@ -1393,24 +1393,6 @@ int ieee80211_register_hw(struct ieee802
++        debugfs_hw_add(local);
++        rate_control_add_debugfs(local);
++
+ -	rtnl_lock();
+ -	wiphy_lock(hw->wiphy);
+ -
+diff --git a/package/kernel/mac80211/patches/subsys/210-ap_scan.patch b/package/kernel/mac80211/patches/subsys/210-ap_scan.patch
+index ca4ac8adb626..1e9676fd0b69 100644
+--- a/package/kernel/mac80211/patches/subsys/210-ap_scan.patch
++++ b/package/kernel/mac80211/patches/subsys/210-ap_scan.patch
+@@ -8,7 +8,7 @@ Subject: [PATCH] mac80211: allow scans in access point mode (for site survey)
+ 
+ --- a/net/mac80211/cfg.c
+ +++ b/net/mac80211/cfg.c
+-@@ -2863,6 +2863,8 @@ static int ieee80211_scan(struct wiphy *
++@@ -2847,6 +2847,8 @@ static int ieee80211_scan(struct wiphy *
+  		 */
+  		fallthrough;
+  	case NL80211_IFTYPE_AP:
+diff --git a/package/kernel/mac80211/patches/subsys/230-avoid-crashing-missing-band.patch b/package/kernel/mac80211/patches/subsys/230-avoid-crashing-missing-band.patch
+index b6b3f6af8f17..35fa961d21a7 100644
+--- a/package/kernel/mac80211/patches/subsys/230-avoid-crashing-missing-band.patch
++++ b/package/kernel/mac80211/patches/subsys/230-avoid-crashing-missing-band.patch
+@@ -18,7 +18,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+ 
+ --- a/net/mac80211/sta_info.c
+ +++ b/net/mac80211/sta_info.c
+-@@ -2446,6 +2446,13 @@ static void sta_stats_decode_rate(struct
++@@ -2445,6 +2445,13 @@ static void sta_stats_decode_rate(struct
+  
+  		sband = local->hw.wiphy->bands[band];
+  
+diff --git a/package/kernel/mac80211/patches/subsys/301-mac80211-sta-randomize-BA-session-dialog-token-alloc.patch b/package/kernel/mac80211/patches/subsys/301-mac80211-sta-randomize-BA-session-dialog-token-alloc.patch
+index 77bc2c0df238..a442f006d9eb 100644
+--- a/package/kernel/mac80211/patches/subsys/301-mac80211-sta-randomize-BA-session-dialog-token-alloc.patch
++++ b/package/kernel/mac80211/patches/subsys/301-mac80211-sta-randomize-BA-session-dialog-token-alloc.patch
+@@ -28,10 +28,10 @@ Signed-off-by: Johannes Berg <johannes.berg@intel.com>
+ 
+ --- a/net/mac80211/sta_info.c
+ +++ b/net/mac80211/sta_info.c
+-@@ -564,6 +564,7 @@ __sta_info_alloc(struct ieee80211_sub_if
+- 	spin_lock_init(&sta->ps_lock);
++@@ -561,6 +561,7 @@ __sta_info_alloc(struct ieee80211_sub_if
+  	INIT_WORK(&sta->drv_deliver_wk, sta_deliver_ps_frames);
+- 	wiphy_work_init(&sta->ampdu_mlme.work, ieee80211_ba_session_work);
++        INIT_WORK(&sta->ampdu_mlme.work, ieee80211_ba_session_work);
++        mutex_init(&sta->ampdu_mlme.mtx);
+ +	sta->ampdu_mlme.dialog_token_allocator = get_random_u32_below(U8_MAX);
+  #ifdef CPTCFG_MAC80211_MESH
+  	if (ieee80211_vif_is_mesh(&sdata->vif)) {
+diff --git a/package/kernel/mac80211/patches/subsys/305-mac80211-increase-quantum-for-airtime-scheduler.patch b/package/kernel/mac80211/patches/subsys/305-mac80211-increase-quantum-for-airtime-scheduler.patch
+index a99298750147..a699f78ed285 100644
+--- a/package/kernel/mac80211/patches/subsys/305-mac80211-increase-quantum-for-airtime-scheduler.patch
++++ b/package/kernel/mac80211/patches/subsys/305-mac80211-increase-quantum-for-airtime-scheduler.patch
+@@ -12,9 +12,9 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+ 
+ --- a/net/mac80211/ieee80211_i.h
+ +++ b/net/mac80211/ieee80211_i.h
+-@@ -103,6 +103,8 @@ ieee80211_sta_keep_active(struct sta_inf
+- 	return time_before_eq(jiffies, sta->airtime[ac].last_active + HZ / 10);
+- }
++@@ -92,6 +92,8 @@ extern const u8 ieee80211_ac_to_qos_mask
++  */
++ #define AIRTIME_ACTIVE_DURATION (HZ / 10)
+  
+ +#define AIRTIME_QUANTUM_SHIFT	3
+ +
+@@ -23,8 +23,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+ --- a/net/mac80211/tx.c
+ +++ b/net/mac80211/tx.c
+-@@ -4082,7 +4082,7 @@ struct ieee80211_txq *ieee80211_next_txq
+- 
++@@ -4060,7 +4060,7 @@ struct ieee80211_txq *ieee80211_next_txq 
+  		if (deficit < 0)
+  			sta->airtime[txqi->txq.ac].deficit +=
+ -				sta->airtime_weight;
+@@ -32,7 +31,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+  		if (deficit < 0 || !aql_check) {
+  			list_move_tail(&txqi->schedule_order,
+-@@ -4227,7 +4227,8 @@ bool ieee80211_txq_may_transmit(struct i
++@@ -4203,7 +4203,8 @@ bool ieee80211_txq_may_transmit(struct i
+  		}
+  		sta = container_of(iter->txq.sta, struct sta_info, sta);
+  		if (ieee80211_sta_deficit(sta, ac) < 0)
+@@ -42,7 +41,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  		list_move_tail(&iter->schedule_order, &local->active_txqs[ac]);
+  	}
+  
+-@@ -4235,7 +4236,7 @@ bool ieee80211_txq_may_transmit(struct i
++@@ -4211,7 +4212,7 @@ bool ieee80211_txq_may_transmit(struct i
+  	if (sta->airtime[ac].deficit >= 0)
+  		goto out;
+  
+diff --git a/package/kernel/mac80211/patches/subsys/310-cfg80211-allow-grace-period-for-DFS-available-after-.patch b/package/kernel/mac80211/patches/subsys/310-cfg80211-allow-grace-period-for-DFS-available-after-.patch
+index ae65ff082fa3..3fb9688e3e6b 100644
+--- a/package/kernel/mac80211/patches/subsys/310-cfg80211-allow-grace-period-for-DFS-available-after-.patch
++++ b/package/kernel/mac80211/patches/subsys/310-cfg80211-allow-grace-period-for-DFS-available-after-.patch
+@@ -11,22 +11,21 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+ 
+ --- a/include/net/cfg80211.h
+ +++ b/include/net/cfg80211.h
+-@@ -190,6 +190,8 @@ enum ieee80211_channel_flags {
++@@ -175,6 +175,8 @@ enum ieee80211_channel_flags {
+   * @dfs_state: current state of this channel. Only relevant if radar is required
+   *	on this channel.
+   * @dfs_state_entered: timestamp (jiffies) when the dfs state was entered.
+ + * @dfs_state_last_available: timestamp (jiffies) of the last time when the
+ + *	channel was available.
+   * @dfs_cac_ms: DFS CAC time in milliseconds, this is valid for DFS channels.
+-  * @psd: power spectral density (in dBm)
+   */
+-@@ -207,6 +209,7 @@ struct ieee80211_channel {
++  struct ieee80211_channel {
++@@ -191,6 +193,7 @@ struct ieee80211_channel {
+  	int orig_mag, orig_mpwr;
+  	enum nl80211_dfs_state dfs_state;
+  	unsigned long dfs_state_entered;
+ +	unsigned long dfs_state_last_available;
+  	unsigned int dfs_cac_ms;
+- 	s8 psd;
+  };
+ --- a/net/wireless/ap.c
+ +++ b/net/wireless/ap.c
+@@ -52,7 +51,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+ --- a/net/wireless/chan.c
+ +++ b/net/wireless/chan.c
+-@@ -598,6 +598,8 @@ static void cfg80211_set_chans_dfs_state
++@@ -461,6 +461,8 @@ static void cfg80211_set_chans_dfs_state
+  
+  		c->dfs_state = dfs_state;
+  		c->dfs_state_entered = jiffies;
+@@ -61,7 +60,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  	}
+  }
+  
+-@@ -1087,6 +1089,49 @@ static bool cfg80211_get_chans_dfs_avail
++@@ -874,6 +876,49 @@ static bool cfg80211_get_chans_dfs_avail
+  	return true;
+  }
+  
+@@ -113,7 +112,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  {
+ --- a/net/wireless/core.h
+ +++ b/net/wireless/core.h
+-@@ -475,6 +475,8 @@ void cfg80211_set_dfs_state(struct wiphy
++@@ -481,6 +481,8 @@ void cfg80211_set_dfs_state(struct wiphy
+  			    enum nl80211_dfs_state dfs_state);
+  
+  void cfg80211_dfs_channels_update_work(struct work_struct *work);
+@@ -124,7 +123,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+ --- a/net/wireless/mlme.c
+ +++ b/net/wireless/mlme.c
+-@@ -1032,6 +1032,8 @@ void cfg80211_dfs_channels_update_work(s
++@@ -930,6 +930,8 @@ void cfg80211_dfs_channels_update_work(s
+  			if (c->dfs_state == NL80211_DFS_UNAVAILABLE) {
+  				time_dfs_update = IEEE80211_DFS_MIN_NOP_TIME_MS;
+  				radar_event = NL80211_RADAR_NOP_FINISHED;
+@@ -133,7 +132,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  			} else {
+  				if (regulatory_pre_cac_allowed(wiphy) ||
+  				    cfg80211_any_wiphy_oper_chan(wiphy, c))
+-@@ -1039,11 +1041,10 @@ void cfg80211_dfs_channels_update_work(s
++@@ -937,11 +939,10 @@ void cfg80211_dfs_channels_update_work(s
+  
+  				time_dfs_update = REG_PRE_CAC_EXPIRY_GRACE_MS;
+  				radar_event = NL80211_RADAR_PRE_CAC_EXPIRED;
+diff --git a/package/kernel/mac80211/patches/subsys/320-mac80211-add-AQL-support-for-broadcast-packets.patch b/package/kernel/mac80211/patches/subsys/320-mac80211-add-AQL-support-for-broadcast-packets.patch
+index 6ec52af9a475..079977841522 100644
+--- a/package/kernel/mac80211/patches/subsys/320-mac80211-add-AQL-support-for-broadcast-packets.patch
++++ b/package/kernel/mac80211/patches/subsys/320-mac80211-add-AQL-support-for-broadcast-packets.patch
+@@ -12,7 +12,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+ 
+ --- a/include/net/cfg80211.h
+ +++ b/include/net/cfg80211.h
+-@@ -3426,6 +3426,7 @@ enum wiphy_params_flags {
++@@ -3324,6 +3324,7 @@ enum wiphy_params_flags {
+  /* The per TXQ device queue limit in airtime */
+  #define IEEE80211_DEFAULT_AQL_TXQ_LIMIT_L	5000
+  #define IEEE80211_DEFAULT_AQL_TXQ_LIMIT_H	12000
+@@ -70,7 +70,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+ --- a/net/mac80211/ieee80211_i.h
+ +++ b/net/mac80211/ieee80211_i.h
+-@@ -1360,10 +1360,12 @@ struct ieee80211_local {
++@@ -1328,10 +1328,12 @@ struct ieee80211_local {
+  	spinlock_t handle_wake_tx_queue_lock;
+  
+  	u16 airtime_flags;
+@@ -85,7 +85,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  	const struct ieee80211_ops *ops;
+ --- a/net/mac80211/main.c
+ +++ b/net/mac80211/main.c
+-@@ -954,6 +954,7 @@ struct ieee80211_hw *ieee80211_alloc_hw_
++@@ -788,6 +788,7 @@ struct ieee80211_hw *ieee80211_alloc_hw_
+  	spin_lock_init(&local->rx_path_lock);
+  	spin_lock_init(&local->queue_stop_reason_lock);
+  
+@@ -95,7 +95,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  		spin_lock_init(&local->active_txq_lock[i]);
+ --- a/net/mac80211/sta_info.c
+ +++ b/net/mac80211/sta_info.c
+-@@ -2360,13 +2360,28 @@ EXPORT_SYMBOL(ieee80211_sta_recalc_aggre
++@@ -2343,13 +2343,28 @@ EXPORT_SYMBOL(ieee80211_sta_recalc_aggre
+  
+  void ieee80211_sta_update_pending_airtime(struct ieee80211_local *local,
+  					  struct sta_info *sta, u8 ac,
+@@ -127,7 +127,8 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  			atomic_add(tx_airtime,
+ --- a/net/mac80211/tx.c
+ +++ b/net/mac80211/tx.c
+-@@ -2554,7 +2554,7 @@ static u16 ieee80211_store_ack_skb(struc
++
++@@ -2536,7 +2536,7 @@ static u16 ieee80211_store_ack_skb(struc
+  
+  		spin_lock_irqsave(&local->ack_status_lock, flags);
+  		id = idr_alloc(&local->ack_status_frames, ack_skb,
+@@ -136,7 +137,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  		spin_unlock_irqrestore(&local->ack_status_lock, flags);
+  
+  		if (id >= 0) {
+-@@ -3983,20 +3983,20 @@ begin:
++@@ -3958,20 +3958,20 @@ begin:
+  encap_out:
+  	info->control.vif = vif;
+  
+@@ -167,7 +168,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  	}
+  
+  	return skb;
+-@@ -4048,6 +4048,7 @@ struct ieee80211_txq *ieee80211_next_txq
++@@ -4026,6 +4026,7 @@ struct ieee80211_txq *ieee80211_next_txq
+  	struct ieee80211_txq *ret = NULL;
+  	struct txq_info *txqi = NULL, *head = NULL;
+  	bool found_eligible_txq = false;
+@@ -175,7 +176,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+  	spin_lock_bh(&local->active_txq_lock[ac]);
+  
+-@@ -4071,26 +4072,26 @@ struct ieee80211_txq *ieee80211_next_txq
++@@ -4049,26 +4050,26 @@ struct ieee80211_txq *ieee80211_next_txq
+  	if (!head)
+  		head = txqi;
+  
+@@ -214,7 +215,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  	if (txqi->schedule_round == local->schedule_round[ac])
+  		goto out;
+  
+-@@ -4157,7 +4158,8 @@ bool ieee80211_txq_airtime_check(struct
++@@ -4133,7 +4134,8 @@ bool ieee80211_txq_airtime_check(struct
+  		return true;
+  
+  	if (!txq->sta)
+@@ -224,7 +225,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+  	if (unlikely(txq->tid == IEEE80211_NUM_TIDS))
+  		return true;
+-@@ -4206,15 +4208,15 @@ bool ieee80211_txq_may_transmit(struct i
++@@ -4182,15 +4184,15 @@ bool ieee80211_txq_may_transmit(struct i
+  
+  	spin_lock_bh(&local->active_txq_lock[ac]);
+  
+@@ -245,16 +246,25 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  		if (iter == txqi)
+ --- a/include/net/mac80211.h
+ +++ b/include/net/mac80211.h
+-@@ -1222,8 +1222,8 @@ struct ieee80211_tx_info {
+- 	    status_data_idr:1,
+- 	    status_data:13,
++@@ -1116,6 +1116,7 @@ ieee80211_rate_get_vht_nss(const struct
++  *    link the frame will be transmitted on
++  * @hw_queue: HW queue to put the frame on, skb_get_queue_mapping() gives the AC
++  * @ack_frame_id: internal frame ID for TX status, used internally
+++ * @tx_time_mc: TX time is for a multicast packet
++  * @tx_time_est: TX time estimate in units of 4us, used internally
++  * @control: union part for control data
++  * @control.rates: TX rates array to try
++@@ -1155,8 +1156,9 @@ struct ieee80211_tx_info {
++       /* common information */
++       u32 flags;
++       u32 band:3,
++-          ack_frame_id:13,
+++          ack_frame_id:12,
+  	    hw_queue:4,
+ +	    tx_time_mc:1,
+  	    tx_time_est:10;
+--	/* 1 free bit */
++	/* 2 free bit */
+  
+- 	union {
+- 		struct {
+ --- a/net/mac80211/sta_info.h
+ +++ b/net/mac80211/sta_info.h
+ @@ -147,7 +147,8 @@ struct airtime_info {
+@@ -269,7 +279,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  
+ --- a/net/mac80211/status.c
+ +++ b/net/mac80211/status.c
+-@@ -734,7 +734,7 @@ static void ieee80211_report_used_skb(st
++@@ -716,7 +716,7 @@ static void ieee80211_report_used_skb(st
+  		ieee80211_sta_update_pending_airtime(local, sta,
+  						     skb_get_queue_mapping(skb),
+  						     tx_time_est,
+@@ -278,7 +288,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+  		rcu_read_unlock();
+  	}
+  
+-@@ -1158,10 +1158,11 @@ void ieee80211_tx_status_ext(struct ieee
++@@ -1127,10 +1127,11 @@ void ieee80211_tx_status_ext(struct ieee
+  		/* Do this here to avoid the expensive lookup of the sta
+  		 * in ieee80211_report_used_skb().
+  		 */
+diff --git a/package/network/services/hostapd/files/hostapd.uc b/package/network/services/hostapd/files/hostapd.uc
+index 5c172de5dfcc..42a6de686fad 100644
+--- a/package/network/services/hostapd/files/hostapd.uc
++++ b/package/network/services/hostapd/files/hostapd.uc
+@@ -275,17 +275,6 @@ function iface_pending_init(phydev, config)
+ 	pending.next();
+ }
+ 
+-function iface_macaddr_init(phydev, config, macaddr_list)
+-{
+-	let macaddr_data = {
+-		num_global: config.num_global_macaddr ?? 1,
+-		macaddr_base: config.macaddr_base,
+-		mbssid: config.mbssid ?? 0,
+-	};
+-
+-	return phydev.macaddr_init(macaddr_list, macaddr_data);
+-}
+-
+ function iface_restart(phydev, config, old_config)
+ {
+ 	let phy = phydev.name;
+@@ -303,7 +292,7 @@ function iface_restart(phydev, config, old_config)
+ 		return;
+ 	}
+ 
+-	iface_macaddr_init(phydev, config, iface_config_macaddr_list(config));
++	phydev.macaddr_init(iface_config_macaddr_list(config));
+ 	for (let i = 0; i < length(config.bss); i++) {
+ 		let bss = config.bss[i];
+ 		if (bss.default_macaddr)
+@@ -575,7 +564,11 @@ function iface_reload_config(name, phydev, config, old_config)
+ 	}
+ 
+ 	// Step 6: assign BSSID for newly created interfaces
+-	macaddr_list = iface_macaddr_init(phydev, config, macaddr_list);
++	let macaddr_data = {
++		num_global: config.num_global_macaddr ?? 1,
++		mbssid: config.mbssid ?? 0,
++	};
++	macaddr_list = phydev.macaddr_init(macaddr_list, macaddr_data);
+ 	for (let i = 0; i < length(config.bss); i++) {
+ 		if (bss_list[i])
+ 			continue;
+@@ -751,7 +744,7 @@ function iface_load_config(phy, radio, filename)
+ 		}
+ 
+ 		if (val[0] == "#num_global_macaddr")
+-			config[substr(val[0], 1)] = int(val[1]);
++			config[val[0]] = int(val[1]);
+ 		else if (val[0] == "#macaddr_base")
+ 			config[substr(val[0], 1)] = val[1];
+ 		else if (val[0] == "mbssid")
+@@ -1040,13 +1033,13 @@ return {
+ 		if (phy.radio_idx != null && phy.radio_idx >= 0)
+ 			wdev_set_radio_mask(name, 1 << phy.radio_idx);
+ 	},
+-	bss_add: function(phy, name, obj) {
++	bss_add: function(name, obj) {
+ 		bss_event("add", name);
+ 	},
+-	bss_reload: function(phy, name, obj, reconf) {
++	bss_reload: function(name, obj, reconf) {
+ 		bss_event("reload", name, { reconf: reconf != 0 });
+ 	},
+-	bss_remove: function(phy, name, obj) {
++	bss_remove: function(name, obj) {
+ 		bss_event("remove", name);
+ 	},
+ 	sta_auth: function(iface, sta) {
+diff --git a/package/network/services/hostapd/files/wpa_supplicant.uc b/package/network/services/hostapd/files/wpa_supplicant.uc
+index f288121e9d4b..c38c5b6d7802 100644
+--- a/package/network/services/hostapd/files/wpa_supplicant.uc
++++ b/package/network/services/hostapd/files/wpa_supplicant.uc
+@@ -68,7 +68,7 @@ function prepare_config(config, radio)
+ 	return { config };
+ }
+ 
+-function set_config(config_name, phy_name, radio, num_global_macaddr, macaddr_base, config_list)
++function set_config(config_name, phy_name, radio, macaddr_base, config_list)
+ {
+ 	let phy = wpas.data.config[config_name];
+ 
+@@ -82,7 +82,6 @@ function set_config(config_name, phy_name, radio, num_global_macaddr, macaddr_ba
+ 	}
+ 
+ 	phy.radio = radio;
+-	phy.num_global_macaddr = num_global_macaddr;
+ 	phy.macaddr_base = macaddr_base;
+ 
+ 	let values = [];
+@@ -107,10 +106,7 @@ function start_pending(phy_name)
+ 	}
+ 
+ 	let macaddr_list = wpas.data.macaddr_list[phy_name];
+-	phydev.macaddr_init(macaddr_list, {
+-		num_global: phy.num_global_macaddr,
+-		macaddr_base: phy.macaddr_base,
+-	});
++	phydev.macaddr_init(macaddr_list, { macaddr_base: phy.macaddr_base });
+ 
+ 	for (let ifname in phy.data)
+ 		iface_start(phydev, phy.data[ifname]);
+@@ -213,7 +209,6 @@ let main_obj = {
+ 		args: {
+ 			phy: "",
+ 			radio: 0,
+-			num_global_macaddr: 0,
+ 			macaddr_base: "",
+ 			config: [],
+ 			defer: true,
+@@ -226,7 +221,7 @@ let main_obj = {
+ 			wpas.printf(`Set new config for phy ${phy}`);
+ 			try {
+ 				if (req.args.config)
+-					set_config(phy, req.args.phy, req.args.radio, req.args.num_global_macaddr, req.args.macaddr_base, req.args.config);
++					set_config(phy, req.args.phy, req.args.radio, req.args.macaddr_base, req.args.config);
+ 
+ 				if (!req.args.defer)
+ 					start_pending(phy);
+diff --git a/package/network/services/hostapd/patches/010-mesh-Allow-DFS-channels-to-be-selected-if-dfs-is-ena.patch b/package/network/services/hostapd/patches/010-mesh-Allow-DFS-channels-to-be-selected-if-dfs-is-ena.patch
+index d20a6d76d44c..4291f015180c 100644
+--- a/package/network/services/hostapd/patches/010-mesh-Allow-DFS-channels-to-be-selected-if-dfs-is-ena.patch
++++ b/package/network/services/hostapd/patches/010-mesh-Allow-DFS-channels-to-be-selected-if-dfs-is-ena.patch
+@@ -14,7 +14,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+ 
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -2831,7 +2831,7 @@ static int drv_supports_vht(struct wpa_s
++@@ -2698,7 +2698,7 @@ static int drv_supports_vht(struct wpa_s
+  }
+  
+  
+@@ -23,7 +23,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  {
+  	int i;
+  
+-@@ -2840,7 +2840,10 @@ static bool ibss_mesh_is_80mhz_avail(int
++@@ -2707,7 +2707,10 @@ static bool ibss_mesh_is_80mhz_avail(int
+  
+  		chan = hw_get_channel_chan(mode, i, NULL);
+  		if (!chan ||
+@@ -35,7 +35,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  			return false;
+  	}
+  
+-@@ -2967,7 +2970,7 @@ static void ibss_mesh_select_40mhz(struc
++@@ -2834,7 +2837,7 @@ static void ibss_mesh_select_40mhz(struc
+  				   const struct wpa_ssid *ssid,
+  				   struct hostapd_hw_modes *mode,
+  				   struct hostapd_freq_params *freq,
+@@ -44,7 +44,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  	int chan_idx;
+  	struct hostapd_channel_data *pri_chan = NULL, *sec_chan = NULL;
+  	int i, res;
+-@@ -2991,8 +2994,11 @@ static void ibss_mesh_select_40mhz(struc
++@@ -2858,8 +2861,11 @@ static void ibss_mesh_select_40mhz(struc
+  		return;
+  
+  	/* Check primary channel flags */
+@@ -57,7 +57,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  
+  #ifdef CONFIG_HT_OVERRIDES
+  	if (ssid->disable_ht40)
+-@@ -3018,8 +3024,11 @@ static void ibss_mesh_select_40mhz(struc
++@@ -2885,8 +2891,11 @@ static void ibss_mesh_select_40mhz(struc
+  		return;
+  
+  	/* Check secondary channel flags */
+@@ -70,7 +70,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  
+  	if (ht40 == -1) {
+  		if (!(pri_chan->flag & HOSTAPD_CHAN_HT40MINUS))
+-@@ -3074,7 +3083,7 @@ static bool ibss_mesh_select_80_160mhz(s
++@@ -2940,7 +2949,7 @@ static bool ibss_mesh_select_80_160mhz(s
+  				       const struct wpa_ssid *ssid,
+  				       struct hostapd_hw_modes *mode,
+  				       struct hostapd_freq_params *freq,
+@@ -79,7 +79,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  	static const int bw80[] = {
+  		5180, 5260, 5500, 5580, 5660, 5745, 5825,
+  		5955, 6035, 6115, 6195, 6275, 6355, 6435,
+-@@ -3119,7 +3128,7 @@ static bool ibss_mesh_select_80_160mhz(s
++@@ -2985,7 +2994,7 @@ static bool ibss_mesh_select_80_160mhz(s
+  		goto skip_80mhz;
+  
+  	/* Use 40 MHz if channel not usable */
+@@ -88,7 +88,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  		goto skip_80mhz;
+  
+  	chwidth = CONF_OPER_CHWIDTH_80MHZ;
+-@@ -3133,7 +3142,7 @@ static bool ibss_mesh_select_80_160mhz(s
++@@ -2999,7 +3008,7 @@ static bool ibss_mesh_select_80_160mhz(s
+  	if ((mode->he_capab[ieee80211_mode].phy_cap[
+  		     HE_PHYCAP_CHANNEL_WIDTH_SET_IDX] &
+  	     HE_PHYCAP_CHANNEL_WIDTH_SET_160MHZ_IN_5G) && is_6ghz &&
+@@ -97,7 +97,7 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  		for (j = 0; j < ARRAY_SIZE(bw160); j++) {
+  			if (freq->freq == bw160[j]) {
+  				chwidth = CONF_OPER_CHWIDTH_160MHZ;
+-@@ -3161,10 +3170,12 @@ static bool ibss_mesh_select_80_160mhz(s
++@@ -3027,10 +3036,12 @@ static bool ibss_mesh_select_80_160mhz(s
+  				if (!chan)
+  					continue;
+  
+@@ -113,15 +113,15 @@ Signed-off-by: Peter Oh <peter.oh@bowerswilkins.com>
+  
+  				/* Found a suitable second segment for 80+80 */
+  				chwidth = CONF_OPER_CHWIDTH_80P80MHZ;
+-@@ -3219,6 +3230,7 @@ void ibss_mesh_setup_freq(struct wpa_sup
+- 	int obss_scan = 1;
++@@ -3085,6 +3096,7 @@ void ibss_mesh_setup_freq(struct wpa_sup
++ 	int i, obss_scan = 1;
+  	u8 channel;
+  	bool is_6ghz, is_24ghz;
+ +	bool dfs_enabled = wpa_s->conf->country[0] && (wpa_s->drv_flags & WPA_DRIVER_FLAGS_RADAR);
+  
+  	freq->freq = ssid->frequency;
+  
+-@@ -3261,9 +3273,9 @@ void ibss_mesh_setup_freq(struct wpa_sup
++@@ -3133,9 +3145,9 @@ void ibss_mesh_setup_freq(struct wpa_sup
+  	freq->channel = channel;
+  	/* Setup higher BW only for 5 GHz */
+  	if (mode->mode == HOSTAPD_MODE_IEEE80211A) {
+diff --git a/package/network/services/hostapd/patches/011-mesh-use-deterministic-channel-on-channel-switch.patch b/package/network/services/hostapd/patches/011-mesh-use-deterministic-channel-on-channel-switch.patch
+index bfc30e2842b5..a53fcc480c65 100644
+--- a/package/network/services/hostapd/patches/011-mesh-use-deterministic-channel-on-channel-switch.patch
++++ b/package/network/services/hostapd/patches/011-mesh-use-deterministic-channel-on-channel-switch.patch
+@@ -21,7 +21,7 @@ Signed-off-by: Markus Theil <markus.theil@tu-ilmenau.de>
+ 
+ --- a/src/ap/dfs.c
+ +++ b/src/ap/dfs.c
+-@@ -18,6 +18,7 @@
++@@ -17,6 +17,7 @@
+  #include "ap_drv_ops.h"
+  #include "drivers/driver.h"
+  #include "dfs.h"
+@@ -29,7 +29,7 @@ Signed-off-by: Markus Theil <markus.theil@tu-ilmenau.de>
+  
+  
+  enum dfs_channel_type {
+-@@ -534,9 +535,14 @@ dfs_get_valid_channel(struct hostapd_ifa
++@@ -526,9 +527,14 @@ dfs_get_valid_channel(struct hostapd_ifa
+  	int num_available_chandefs;
+  	int chan_idx, chan_idx2;
+  	int sec_chan_idx_80p80 = -1;
+@@ -44,7 +44,7 @@ Signed-off-by: Markus Theil <markus.theil@tu-ilmenau.de>
+  	wpa_printf(MSG_DEBUG, "DFS: Selecting random channel");
+  	*secondary_channel = 0;
+  	*oper_centr_freq_seg0_idx = 0;
+-@@ -556,8 +562,20 @@ dfs_get_valid_channel(struct hostapd_ifa
++@@ -548,8 +554,20 @@ dfs_get_valid_channel(struct hostapd_ifa
+  	if (num_available_chandefs == 0)
+  		return NULL;
+  
+@@ -68,7 +68,7 @@ Signed-off-by: Markus Theil <markus.theil@tu-ilmenau.de>
+  		   chan_idx, num_available_chandefs);
+ --- a/src/drivers/driver_nl80211.c
+ +++ b/src/drivers/driver_nl80211.c
+-@@ -11465,6 +11465,10 @@ static int nl80211_switch_channel(void *
++@@ -11195,6 +11195,10 @@ static int nl80211_switch_channel(void *
+  	if (ret)
+  		goto error;
+  
+diff --git a/package/network/services/hostapd/patches/021-fix-sta-add-after-previous-connection.patch b/package/network/services/hostapd/patches/021-fix-sta-add-after-previous-connection.patch
+index b5551f50e60d..a4a90933b17d 100644
+--- a/package/network/services/hostapd/patches/021-fix-sta-add-after-previous-connection.patch
++++ b/package/network/services/hostapd/patches/021-fix-sta-add-after-previous-connection.patch
+@@ -4,7 +4,7 @@ Subject: [PATCH] fix adding back stations after a missed deauth/disassoc
+ 
+ --- a/src/ap/ieee802_11.c
+ +++ b/src/ap/ieee802_11.c
+-@@ -4784,6 +4784,13 @@ static int add_associated_sta(struct hos
++@@ -4659,6 +4659,13 @@ static int add_associated_sta(struct hos
+  	 * drivers to accept the STA parameter configuration. Since this is
+  	 * after a new FT-over-DS exchange, a new TK has been derived, so key
+  	 * reinstallation is not a concern for this case.
+@@ -18,7 +18,7 @@ Subject: [PATCH] fix adding back stations after a missed deauth/disassoc
+  	 */
+  	wpa_printf(MSG_DEBUG, "Add associated STA " MACSTR
+  		   " (added_unassoc=%d auth_alg=%u ft_over_ds=%u reassoc=%d authorized=%d ft_tk=%d fils_tk=%d)",
+-@@ -4797,7 +4804,8 @@ static int add_associated_sta(struct hos
++@@ -4672,7 +4679,8 @@ static int add_associated_sta(struct hos
+  	    (!(sta->flags & WLAN_STA_AUTHORIZED) ||
+  	     (reassoc && sta->ft_over_ds && sta->auth_alg == WLAN_AUTH_FT) ||
+  	     (!wpa_auth_sta_ft_tk_already_set(sta->wpa_sm) &&
+diff --git a/package/network/services/hostapd/patches/050-Fix-OpenWrt-13156.patch b/package/network/services/hostapd/patches/050-Fix-OpenWrt-13156.patch
+index 2492e480fb59..a044409d2d81 100644
+--- a/package/network/services/hostapd/patches/050-Fix-OpenWrt-13156.patch
++++ b/package/network/services/hostapd/patches/050-Fix-OpenWrt-13156.patch
+@@ -20,7 +20,7 @@ Signed-off-by: Stijn Tintel <stijn@linux-ipv6.be>
+ 
+ --- a/src/ap/hostapd.c
+ +++ b/src/ap/hostapd.c
+-@@ -4055,6 +4055,8 @@ int hostapd_remove_iface(struct hapd_int
++@@ -3646,6 +3646,8 @@ int hostapd_remove_iface(struct hapd_int
+  void hostapd_new_assoc_sta(struct hostapd_data *hapd, struct sta_info *sta,
+  			   int reassoc)
+  {
+@@ -29,7 +29,7 @@ Signed-off-by: Stijn Tintel <stijn@linux-ipv6.be>
+  	if (hapd->tkip_countermeasures) {
+  		hostapd_drv_sta_deauth(hapd, sta->addr,
+  				       WLAN_REASON_MICHAEL_MIC_FAILURE);
+-@@ -4062,10 +4064,16 @@ void hostapd_new_assoc_sta(struct hostap
++@@ -3653,10 +3655,16 @@ void hostapd_new_assoc_sta(struct hostap
+  	}
+  
+  #ifdef CONFIG_IEEE80211BE
+@@ -51,7 +51,7 @@ Signed-off-by: Stijn Tintel <stijn@linux-ipv6.be>
+  	sta->post_csa_sa_query = 0;
+ --- a/src/ap/sta_info.c
+ +++ b/src/ap/sta_info.c
+-@@ -1485,9 +1485,6 @@ bool ap_sta_set_authorized_flag(struct h
++@@ -1412,9 +1412,6 @@ bool ap_sta_set_authorized_flag(struct h
+  				mld_assoc_link_id = -2;
+  		}
+  #endif /* CONFIG_IEEE80211BE */
+diff --git a/package/network/services/hostapd/patches/051-nl80211-add-extra-ies-only-if-allowed-by-driver.patch b/package/network/services/hostapd/patches/051-nl80211-add-extra-ies-only-if-allowed-by-driver.patch
+index 46ee6234be68..de4d4ad3c246 100644
+--- a/package/network/services/hostapd/patches/051-nl80211-add-extra-ies-only-if-allowed-by-driver.patch
++++ b/package/network/services/hostapd/patches/051-nl80211-add-extra-ies-only-if-allowed-by-driver.patch
+@@ -26,7 +26,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+ 
+ --- a/src/drivers/driver.h
+ +++ b/src/drivers/driver.h
+-@@ -2390,6 +2390,9 @@ struct wpa_driver_capa {
++@@ -2340,6 +2340,9 @@ struct wpa_driver_capa {
+  	/** Maximum number of iterations in a single scan plan */
+  	u32 max_sched_scan_plan_iterations;
+  
+@@ -38,7 +38,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+  
+ --- a/src/drivers/driver_nl80211_capa.c
+ +++ b/src/drivers/driver_nl80211_capa.c
+-@@ -976,6 +976,10 @@ static int wiphy_info_handler(struct nl_
++@@ -972,6 +972,10 @@ static int wiphy_info_handler(struct nl_
+  			nla_get_u32(tb[NL80211_ATTR_MAX_SCAN_PLAN_ITERATIONS]);
+  	}
+  
+@@ -51,7 +51,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+  			nla_get_u8(tb[NL80211_ATTR_MAX_MATCH_SETS]);
+ --- a/src/drivers/driver_nl80211_scan.c
+ +++ b/src/drivers/driver_nl80211_scan.c
+-@@ -235,7 +235,7 @@ nl80211_scan_common(struct i802_bss *bss
++@@ -221,7 +221,7 @@ nl80211_scan_common(struct i802_bss *bss
+  		wpa_printf(MSG_DEBUG, "nl80211: Passive scan requested");
+  	}
+  
+diff --git a/package/network/services/hostapd/patches/052-AP-add-missing-null-pointer-check-in-hostapd_free_ha.patch b/package/network/services/hostapd/patches/052-AP-add-missing-null-pointer-check-in-hostapd_free_ha.patch
+index 01a0fba600ef..85d5127f600d 100644
+--- a/package/network/services/hostapd/patches/052-AP-add-missing-null-pointer-check-in-hostapd_free_ha.patch
++++ b/package/network/services/hostapd/patches/052-AP-add-missing-null-pointer-check-in-hostapd_free_ha.patch
+@@ -9,7 +9,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
+ 
+ --- a/src/ap/hostapd.c
+ +++ b/src/ap/hostapd.c
+-@@ -485,7 +485,7 @@ void hostapd_free_hapd_data(struct hosta
++@@ -502,7 +502,7 @@ void hostapd_free_hapd_data(struct hosta
+  		struct hapd_interfaces *ifaces = hapd->iface->interfaces;
+  		size_t i;
+  
+diff --git a/package/network/services/hostapd/patches/120-mbedtls-fips186_2_prf.patch b/package/network/services/hostapd/patches/120-mbedtls-fips186_2_prf.patch
+index ebb7b51be6e5..c101fbf75ff1 100644
+--- a/package/network/services/hostapd/patches/120-mbedtls-fips186_2_prf.patch
++++ b/package/network/services/hostapd/patches/120-mbedtls-fips186_2_prf.patch
+@@ -101,7 +101,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  
+ --- a/wpa_supplicant/Makefile
+ +++ b/wpa_supplicant/Makefile
+-@@ -1241,10 +1241,6 @@ endif
++@@ -1240,10 +1240,6 @@ endif
+  OBJS += ../src/crypto/crypto_$(CONFIG_CRYPTO).o
+  OBJS_p += ../src/crypto/crypto_$(CONFIG_CRYPTO).o
+  OBJS_priv += ../src/crypto/crypto_$(CONFIG_CRYPTO).o
+diff --git a/package/network/services/hostapd/patches/140-tests-Makefile-make-run-tests-with-CONFIG_TLS.patch b/package/network/services/hostapd/patches/140-tests-Makefile-make-run-tests-with-CONFIG_TLS.patch
+index 6bc1b78bdadb..32e8ec3a89a0 100644
+--- a/package/network/services/hostapd/patches/140-tests-Makefile-make-run-tests-with-CONFIG_TLS.patch
++++ b/package/network/services/hostapd/patches/140-tests-Makefile-make-run-tests-with-CONFIG_TLS.patch
+@@ -696,7 +696,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+ +    if tls.startswith("mbed TLS"):
+ +        raise HwsimSkip("TLS v1.3 not supported")
+      ok = ['run=OpenSSL 1.1.1', 'run=OpenSSL 3.0', 'run=OpenSSL 3.1',
+-           'run=OpenSSL 3.2', 'run=OpenSSL 3.3', 'wolfSSL']
++           'run=OpenSSL 3.2', 'wolfSSL']
+      for s in ok:
+ @@ -122,11 +161,15 @@ def check_pkcs12_support(dev):
+      #    raise HwsimSkip("PKCS#12 not supported with this TLS library: " + tls)
+@@ -935,7 +935,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  
+ --- a/tests/hwsim/test_ap_ft.py
+ +++ b/tests/hwsim/test_ap_ft.py
+-@@ -2494,11 +2494,11 @@ def test_ap_ft_ap_oom5(dev, apdev):
++@@ -2486,11 +2486,11 @@ def test_ap_ft_ap_oom5(dev, apdev):
+          # This will fail to roam
+          dev[0].roam(bssid1, check_bssid=False)
+  
+@@ -979,7 +979,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+              raise HwsimSkip("Crypto library does not support Brainpool curves: " + tls)
+      capa = dev.request("GET_CAPABILITY dpp")
+      ver = 1
+-@@ -3925,6 +3926,9 @@ def test_dpp_proto_auth_req_no_i_proto_k
++@@ -3902,6 +3903,9 @@ def test_dpp_proto_auth_req_no_i_proto_k
+  
+  def test_dpp_proto_auth_req_invalid_i_proto_key(dev, apdev):
+      """DPP protocol testing - invalid I-proto key in Auth Req"""
+@@ -989,7 +989,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+      run_dpp_proto_auth_req_missing(dev, 66, "Invalid Initiator Protocol Key")
+  
+  def test_dpp_proto_auth_req_no_i_nonce(dev, apdev):
+-@@ -4020,7 +4024,12 @@ def test_dpp_proto_auth_resp_no_r_proto_
++@@ -3997,7 +4001,12 @@ def test_dpp_proto_auth_resp_no_r_proto_
+  
+  def test_dpp_proto_auth_resp_invalid_r_proto_key(dev, apdev):
+      """DPP protocol testing - invalid R-Proto Key in Auth Resp"""
+@@ -1003,7 +1003,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  
+  def test_dpp_proto_auth_resp_no_r_nonce(dev, apdev):
+      """DPP protocol testing - no R-nonce in Auth Resp"""
+-@@ -4382,11 +4391,17 @@ def test_dpp_proto_pkex_exchange_resp_in
++@@ -4359,11 +4368,17 @@ def test_dpp_proto_pkex_exchange_resp_in
+  
+  def test_dpp_proto_pkex_cr_req_invalid_bootstrap_key(dev, apdev):
+      """DPP protocol testing - invalid Bootstrap Key in PKEX Commit-Reveal Request"""
+@@ -1079,7 +1079,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+              dev[0].connect("test-wpa2-eap", key_mgmt="WPA-EAP", eap="TTLS",
+ --- a/tests/hwsim/test_fils.py
+ +++ b/tests/hwsim/test_fils.py
+-@@ -1477,6 +1477,10 @@ def check_ec_group(dev, group):
++@@ -1472,6 +1472,10 @@ def check_ec_group(dev, group):
+      tls = dev.request("GET tls_library")
+      if tls.startswith("wolfSSL"):
+          return
+@@ -1124,7 +1124,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+      heavy_groups = [14, 15, 16]
+      suitable_groups = [15, 16, 17, 18, 19, 20, 21]
+      groups = [str(g) for g in sae_groups]
+-@@ -2232,6 +2237,8 @@ def run_sae_pwe_group(dev, apdev, group)
++@@ -2194,6 +2199,8 @@ def run_sae_pwe_group(dev, apdev, group)
+              logger.info("Add Brainpool EC groups since OpenSSL is new enough")
+          elif tls.startswith("wolfSSL"):
+              logger.info("Make sure Brainpool EC groups were enabled when compiling wolfSSL")
+@@ -1154,7 +1154,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+                     ca_cert="auth_serv/rsa3072-ca.pem",
+ --- a/tests/hwsim/test_wpas_ctrl.py
+ +++ b/tests/hwsim/test_wpas_ctrl.py
+-@@ -1856,7 +1856,7 @@ def _test_wpas_ctrl_oom(dev):
++@@ -1842,7 +1842,7 @@ def _test_wpas_ctrl_oom(dev):
+      tls = dev[0].request("GET tls_library")
+      if not tls.startswith("internal"):
+          tests.append(('NFC_GET_HANDOVER_SEL NDEF P2P-CR-TAG', 'FAIL',
+@@ -1294,7 +1294,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  		if (need_more_data) {
+ --- a/wpa_supplicant/Makefile
+ +++ b/wpa_supplicant/Makefile
+-@@ -1189,6 +1189,7 @@ TLS_FUNCS=y
++@@ -1188,6 +1188,7 @@ TLS_FUNCS=y
+  endif
+  
+  ifeq ($(CONFIG_TLS), wolfssl)
+@@ -1302,7 +1302,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  ifdef TLS_FUNCS
+  CFLAGS += -DWOLFSSL_DER_LOAD
+  OBJS += ../src/crypto/tls_wolfssl.o
+-@@ -1204,6 +1205,7 @@ LIBS_p += -lwolfssl -lm
++@@ -1203,6 +1204,7 @@ LIBS_p += -lwolfssl -lm
+  endif
+  
+  ifeq ($(CONFIG_TLS), openssl)
+@@ -1310,7 +1310,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  CFLAGS += -DCRYPTO_RSA_OAEP_SHA256
+  ifdef TLS_FUNCS
+  CFLAGS += -DEAP_TLS_OPENSSL
+-@@ -1231,6 +1233,7 @@ CFLAGS += -DTLS_DEFAULT_CIPHERS=\"$(CONF
++@@ -1230,6 +1232,7 @@ CFLAGS += -DTLS_DEFAULT_CIPHERS=\"$(CONF
+  endif
+  
+  ifeq ($(CONFIG_TLS), mbedtls)
+@@ -1318,7 +1318,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  ifndef CONFIG_CRYPTO
+  CONFIG_CRYPTO=mbedtls
+  endif
+-@@ -1250,6 +1253,7 @@ endif
++@@ -1249,6 +1252,7 @@ endif
+  endif
+  
+  ifeq ($(CONFIG_TLS), gnutls)
+@@ -1326,7 +1326,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  ifndef CONFIG_CRYPTO
+  # default to libgcrypt
+  CONFIG_CRYPTO=gnutls
+-@@ -1280,6 +1284,7 @@ endif
++@@ -1279,6 +1283,7 @@ endif
+  endif
+  
+  ifeq ($(CONFIG_TLS), internal)
+@@ -1334,7 +1334,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  ifndef CONFIG_CRYPTO
+  CONFIG_CRYPTO=internal
+  endif
+-@@ -1360,6 +1365,7 @@ endif
++@@ -1359,6 +1364,7 @@ endif
+  endif
+  
+  ifeq ($(CONFIG_TLS), linux)
+diff --git a/package/network/services/hostapd/patches/150-add-NULL-checks-encountered-during-tests-hwsim.patch b/package/network/services/hostapd/patches/150-add-NULL-checks-encountered-during-tests-hwsim.patch
+index 78ed459ee696..c8c3ff33f420 100644
+--- a/package/network/services/hostapd/patches/150-add-NULL-checks-encountered-during-tests-hwsim.patch
++++ b/package/network/services/hostapd/patches/150-add-NULL-checks-encountered-during-tests-hwsim.patch
+@@ -29,7 +29,7 @@ Signed-off-by: Glenn Strauss <gstrauss@gluelogic.com>
+  	wpa_printf(MSG_DEBUG, "DPP: Generating a keypair");
+ --- a/src/common/sae.c
+ +++ b/src/common/sae.c
+-@@ -1279,6 +1279,13 @@ void sae_deinit_pt(struct sae_pt *pt)
++@@ -1278,6 +1278,13 @@ void sae_deinit_pt(struct sae_pt *pt)
+  static int sae_derive_commit_element_ecc(struct sae_data *sae,
+  					 struct crypto_bignum *mask)
+  {
+diff --git a/package/network/services/hostapd/patches/170-hostapd-update-cfs0-and-cfs1-for-160MHz.patch b/package/network/services/hostapd/patches/170-hostapd-update-cfs0-and-cfs1-for-160MHz.patch
+index 0af7a379bcb2..96f674a77d51 100644
+--- a/package/network/services/hostapd/patches/170-hostapd-update-cfs0-and-cfs1-for-160MHz.patch
++++ b/package/network/services/hostapd/patches/170-hostapd-update-cfs0-and-cfs1-for-160MHz.patch
+@@ -40,7 +40,7 @@ Signed-off-by: P Praneesh <ppranees@codeaurora.org>
+  #endif /* CONFIG_IEEE80211AC */
+ --- a/src/ap/ieee802_11_ht.c
+ +++ b/src/ap/ieee802_11_ht.c
+-@@ -127,7 +127,9 @@ no_update:
++@@ -82,7 +82,9 @@ u8 * hostapd_eid_ht_capabilities(struct
+  u8 * hostapd_eid_ht_operation(struct hostapd_data *hapd, u8 *eid)
+  {
+  	struct ieee80211_ht_operation *oper;
+@@ -50,9 +50,9 @@ Signed-off-by: P Praneesh <ppranees@codeaurora.org>
+  
+  	if (!hapd->iconf->ieee80211n || hapd->conf->disable_11n ||
+  	    is_6ghz_op_class(hapd->iconf->op_class))
+-@@ -143,6 +145,13 @@ u8 * hostapd_eid_ht_operation(struct hos
+- 	oper->operation_mode = host_to_le16(hapd->iface->ht_op_mode);
+- 	set_ht_param(hapd, oper);
++@@ -103,6 +105,13 @@ u8 * hostapd_eid_ht_operation(struct hos
++ 		oper->ht_param |= HT_INFO_HT_PARAM_SECONDARY_CHNL_BELOW |
++ 			HT_INFO_HT_PARAM_STA_CHNL_WIDTH;
+  
+ +	vht_capabilities_info = host_to_le32(hapd->iface->current_mode->vht_capab);
+ +	chwidth = hostapd_get_oper_chwidth(hapd->iconf);
+@@ -130,7 +130,7 @@ Signed-off-by: P Praneesh <ppranees@codeaurora.org>
+  #undef VHT_CAP_CHECK_MAX
+ --- a/src/common/ieee802_11_defs.h
+ +++ b/src/common/ieee802_11_defs.h
+-@@ -1401,6 +1401,8 @@ struct ieee80211_ampe_ie {
++@@ -1397,6 +1397,8 @@ struct ieee80211_ampe_ie {
+  #define VHT_CAP_VHT_LINK_ADAPTATION_VHT_MRQ_MFB     ((u32) BIT(26) | BIT(27))
+  #define VHT_CAP_RX_ANTENNA_PATTERN                  ((u32) BIT(28))
+  #define VHT_CAP_TX_ANTENNA_PATTERN                  ((u32) BIT(29))
+diff --git a/package/network/services/hostapd/patches/200-multicall.patch b/package/network/services/hostapd/patches/200-multicall.patch
+index 80a484e974d2..1a193b51bb1e 100644
+--- a/package/network/services/hostapd/patches/200-multicall.patch
++++ b/package/network/services/hostapd/patches/200-multicall.patch
+@@ -15,7 +15,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  include ../src/build.rules
+  
+  ifdef LIBS
+-@@ -200,7 +201,8 @@ endif
++@@ -199,7 +200,8 @@ endif
+  
+  ifdef CONFIG_NO_VLAN
+  CFLAGS += -DCONFIG_NO_VLAN
+@@ -25,7 +25,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  OBJS += ../src/ap/vlan_init.o
+  OBJS += ../src/ap/vlan_ifconfig.o
+  OBJS += ../src/ap/vlan.o
+-@@ -359,10 +361,14 @@ CFLAGS += -DCONFIG_MBO
++@@ -358,10 +360,14 @@ CFLAGS += -DCONFIG_MBO
+  OBJS += ../src/ap/mbo_ap.o
+  endif
+  
+@@ -43,7 +43,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  LIBS += $(DRV_AP_LIBS)
+  
+  ifdef CONFIG_L2_PACKET
+-@@ -1393,6 +1399,12 @@ install: $(addprefix $(DESTDIR)$(BINDIR)
++@@ -1392,6 +1398,12 @@ install: $(addprefix $(DESTDIR)$(BINDIR)
+  _OBJS_VAR := OBJS
+  include ../src/objs.mk
+  
+@@ -56,7 +56,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  hostapd: $(OBJS)
+  	$(Q)$(CC) $(LDFLAGS) -o hostapd $(OBJS) $(LIBS)
+  	@$(E) "  LD " $@
+-@@ -1473,6 +1485,12 @@ include ../src/objs.mk
++@@ -1472,6 +1484,12 @@ include ../src/objs.mk
+  _OBJS_VAR := SOBJS
+  include ../src/objs.mk
+  
+@@ -71,7 +71,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  	@$(E) "  LD " $@
+ --- a/hostapd/main.c
+ +++ b/hostapd/main.c
+-@@ -696,6 +696,11 @@ fail:
++@@ -705,6 +705,11 @@ fail:
+  	return -1;
+  }
+  
+@@ -83,7 +83,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  
+  #ifdef CONFIG_WPS
+  static int gen_uuid(const char *txt_addr)
+-@@ -817,6 +822,8 @@ int main(int argc, char *argv[])
++@@ -798,6 +803,8 @@ int main(int argc, char *argv[])
+  		return -1;
+  #endif /* CONFIG_DPP */
+  
+@@ -94,8 +94,8 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  		if (c < 0)
+ --- a/src/ap/drv_callbacks.c
+ +++ b/src/ap/drv_callbacks.c
+-@@ -2520,8 +2520,8 @@ static void hostapd_mld_iface_disable(st
+- #endif /* CONFIG_IEEE80211BE */
++@@ -2341,8 +2341,8 @@ err:
++ #endif /* CONFIG_OWE */
+  
+  
+ -void wpa_supplicant_event(void *ctx, enum wpa_event_type event,
+@@ -105,7 +105,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  {
+  	struct hostapd_data *hapd = ctx;
+  	struct sta_info *sta;
+-@@ -2879,7 +2879,7 @@ void wpa_supplicant_event(void *ctx, enu
++@@ -2674,7 +2674,7 @@ void wpa_supplicant_event(void *ctx, enu
+  }
+  
+  
+@@ -116,7 +116,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  	struct hapd_interfaces *interfaces = ctx;
+ --- a/src/drivers/driver.h
+ +++ b/src/drivers/driver.h
+-@@ -6974,8 +6974,8 @@ union wpa_event_data {
++@@ -6763,8 +6763,8 @@ union wpa_event_data {
+   * Driver wrapper code should call this function whenever an event is received
+   * from the driver.
+   */
+@@ -127,7 +127,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  
+  /**
+   * wpa_supplicant_event_global - Report a driver event for wpa_supplicant
+-@@ -6987,7 +6987,7 @@ void wpa_supplicant_event(void *ctx, enu
++@@ -6776,7 +6776,7 @@ void wpa_supplicant_event(void *ctx, enu
+   * Same as wpa_supplicant_event(), but we search for the interface in
+   * wpa_global.
+   */
+@@ -159,7 +159,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  include ../src/build.rules
+  
+  ifdef CONFIG_BUILD_PASN_SO
+-@@ -389,7 +390,9 @@ endif
++@@ -388,7 +389,9 @@ endif
+  ifdef CONFIG_IBSS_RSN
+  NEED_RSN_AUTHENTICATOR=y
+  CFLAGS += -DCONFIG_IBSS_RSN
+@@ -169,7 +169,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  OBJS += ibss_rsn.o
+  endif
+  
+-@@ -981,6 +984,10 @@ ifdef CONFIG_DYNAMIC_EAP_METHODS
++@@ -980,6 +983,10 @@ ifdef CONFIG_DYNAMIC_EAP_METHODS
+  CFLAGS += -DCONFIG_DYNAMIC_EAP_METHODS
+  LIBS += -ldl -rdynamic
+  endif
+@@ -180,7 +180,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  endif
+  
+  ifdef CONFIG_AP
+-@@ -988,9 +995,11 @@ NEED_EAP_COMMON=y
++@@ -987,9 +994,11 @@ NEED_EAP_COMMON=y
+  NEED_RSN_AUTHENTICATOR=y
+  CFLAGS += -DCONFIG_AP
+  OBJS += ap.o
+@@ -192,7 +192,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  OBJS += ../src/ap/hostapd.o
+  OBJS += ../src/ap/wpa_auth_glue.o
+  OBJS += ../src/ap/utils.o
+-@@ -1081,6 +1090,12 @@ endif
++@@ -1080,6 +1089,12 @@ endif
+  ifdef CONFIG_HS20
+  OBJS += ../src/ap/hs20.o
+  endif
+@@ -205,7 +205,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  endif
+  
+  ifdef CONFIG_MBO
+-@@ -1090,7 +1105,9 @@ NEED_GAS=y
++@@ -1089,7 +1104,9 @@ NEED_GAS=y
+  endif
+  
+  ifdef NEED_RSN_AUTHENTICATOR
+@@ -215,7 +215,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  NEED_AES_WRAP=y
+  OBJS += ../src/ap/wpa_auth.o
+  OBJS += ../src/ap/wpa_auth_ie.o
+-@@ -2080,6 +2097,12 @@ wpa_priv: $(BCHECK) $(OBJS_priv)
++@@ -2079,6 +2096,12 @@ wpa_priv: $(BCHECK) $(OBJS_priv)
+  
+  _OBJS_VAR := OBJS
+  include ../src/objs.mk
+@@ -228,7 +228,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  wpa_supplicant: $(BCHECK) $(OBJS) $(EXTRA_progs)
+  	$(Q)$(LDO) $(LDFLAGS) -o wpa_supplicant $(OBJS) $(LIBS) $(EXTRALIBS)
+  	@$(E) "  LD " $@
+-@@ -2212,6 +2235,12 @@ eap_gpsk.so: $(SRC_EAP_GPSK)
++@@ -2211,6 +2234,12 @@ eap_gpsk.so: $(SRC_EAP_GPSK)
+  	$(Q)sed -e 's|\@BINDIR\@|$(BINDIR)|g' $< >$@
+  	@$(E) "  sed" $<
+  
+@@ -256,7 +256,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  
+  const struct wpa_driver_ops *const wpa_drivers[] = { NULL };
+  
+-@@ -1328,6 +1333,10 @@ static void usage(void)
++@@ -1325,6 +1330,10 @@ static void usage(void)
+  	       "option several times.\n");
+  }
+  
+@@ -267,7 +267,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  
+  int main(int argc, char *argv[])
+  {
+-@@ -1351,6 +1360,8 @@ int main(int argc, char *argv[])
++@@ -1348,6 +1357,8 @@ int main(int argc, char *argv[])
+  	if (os_program_init())
+  		return -1;
+  
+@@ -278,8 +278,8 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  	os_memset(&eapol_test, 0, sizeof(eapol_test));
+ --- a/wpa_supplicant/events.c
+ +++ b/wpa_supplicant/events.c
+-@@ -6131,8 +6131,8 @@ static int wpas_pasn_auth(struct wpa_sup
+- #endif /* CONFIG_PASN */
++@@ -5919,8 +5919,8 @@ static void wpas_link_reconfig(struct wp
++ }
+  
+  
+ -void wpa_supplicant_event(void *ctx, enum wpa_event_type event,
+@@ -289,7 +289,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  {
+  	struct wpa_supplicant *wpa_s = ctx;
+  	int resched;
+-@@ -7084,7 +7084,7 @@ void wpa_supplicant_event(void *ctx, enu
++@@ -6872,7 +6872,7 @@ void wpa_supplicant_event(void *ctx, enu
+  }
+  
+  
+@@ -300,7 +300,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  	struct wpa_supplicant *wpa_s;
+ --- a/wpa_supplicant/wpa_priv.c
+ +++ b/wpa_supplicant/wpa_priv.c
+-@@ -1042,8 +1042,8 @@ static void wpa_priv_send_ft_response(st
++@@ -1039,8 +1039,8 @@ static void wpa_priv_send_ft_response(st
+  }
+  
+  
+@@ -311,7 +311,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  {
+  	struct wpa_priv_interface *iface = ctx;
+  
+-@@ -1106,7 +1106,7 @@ void wpa_supplicant_event(void *ctx, enu
++@@ -1103,7 +1103,7 @@ void wpa_supplicant_event(void *ctx, enu
+  }
+  
+  
+@@ -320,7 +320,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  				 union wpa_event_data *data)
+  {
+  	struct wpa_priv_global *global = ctx;
+-@@ -1220,6 +1220,8 @@ int main(int argc, char *argv[])
++@@ -1217,6 +1217,8 @@ int main(int argc, char *argv[])
+  	if (os_program_init())
+  		return -1;
+  
+@@ -331,7 +331,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  	os_memset(&global, 0, sizeof(global));
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -7787,7 +7787,6 @@ struct wpa_interface * wpa_supplicant_ma
++@@ -7583,7 +7583,6 @@ struct wpa_interface * wpa_supplicant_ma
+  	return NULL;
+  }
+  
+@@ -339,7 +339,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  /**
+   * wpa_supplicant_match_existing - Match existing interfaces
+   * @global: Pointer to global data from wpa_supplicant_init()
+-@@ -7822,6 +7821,11 @@ static int wpa_supplicant_match_existing
++@@ -7618,6 +7617,11 @@ static int wpa_supplicant_match_existing
+  
+  #endif /* CONFIG_MATCH_IFACE */
+  
+@@ -351,7 +351,7 @@ This allows building both hostapd and wpa_supplicant as a single binary
+  
+  /**
+   * wpa_supplicant_add_iface - Add a new network interface
+-@@ -8078,6 +8082,8 @@ struct wpa_global * wpa_supplicant_init(
++@@ -7874,6 +7878,8 @@ struct wpa_global * wpa_supplicant_init(
+  #ifndef CONFIG_NO_WPA_MSG
+  	wpa_msg_register_ifname_cb(wpa_supplicant_msg_ifname_cb);
+  #endif /* CONFIG_NO_WPA_MSG */
+diff --git a/package/network/services/hostapd/patches/201-lto-jobserver-support.patch b/package/network/services/hostapd/patches/201-lto-jobserver-support.patch
+index 7473cbef9688..ea0dc2908137 100644
+--- a/package/network/services/hostapd/patches/201-lto-jobserver-support.patch
++++ b/package/network/services/hostapd/patches/201-lto-jobserver-support.patch
+@@ -5,7 +5,7 @@ Subject: [PATCH] hostapd: build with LTO enabled (using jobserver for parallel
+ 
+ --- a/hostapd/Makefile
+ +++ b/hostapd/Makefile
+-@@ -1406,7 +1406,7 @@ hostapd_multi.a: $(BCHECK) $(OBJS)
++@@ -1405,7 +1405,7 @@ hostapd_multi.a: $(BCHECK) $(OBJS)
+  	@$(AR) cr $@ hostapd_multi.o $(OBJS)
+  
+  hostapd: $(OBJS)
+@@ -14,7 +14,7 @@ Subject: [PATCH] hostapd: build with LTO enabled (using jobserver for parallel
+  	@$(E) "  LD " $@
+  
+  ifdef CONFIG_WPA_TRACE
+-@@ -1417,7 +1417,7 @@ _OBJS_VAR := OBJS_c
++@@ -1416,7 +1416,7 @@ _OBJS_VAR := OBJS_c
+  include ../src/objs.mk
+  
+  hostapd_cli: $(OBJS_c)
+@@ -25,7 +25,7 @@ Subject: [PATCH] hostapd: build with LTO enabled (using jobserver for parallel
+  NOBJS = nt_password_hash.o ../src/crypto/ms_funcs.o $(SHA1OBJS)
+ --- a/wpa_supplicant/Makefile
+ +++ b/wpa_supplicant/Makefile
+-@@ -2104,31 +2104,31 @@ wpa_supplicant_multi.a: .config $(BCHECK
++@@ -2103,31 +2103,31 @@ wpa_supplicant_multi.a: .config $(BCHECK
+  	@$(AR) cr $@ wpa_supplicant_multi.o $(OBJS)
+  
+  wpa_supplicant: $(BCHECK) $(OBJS) $(EXTRA_progs)
+diff --git a/package/network/services/hostapd/patches/211-ctrl-make-WNM_AP-functions-dependant-on-CONFIG_AP.patch b/package/network/services/hostapd/patches/211-ctrl-make-WNM_AP-functions-dependant-on-CONFIG_AP.patch
+index 38d4d1500a43..84fdea8c7852 100644
+--- a/package/network/services/hostapd/patches/211-ctrl-make-WNM_AP-functions-dependant-on-CONFIG_AP.patch
++++ b/package/network/services/hostapd/patches/211-ctrl-make-WNM_AP-functions-dependant-on-CONFIG_AP.patch
+@@ -13,7 +13,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+ 
+ --- a/wpa_supplicant/ctrl_iface.c
+ +++ b/wpa_supplicant/ctrl_iface.c
+-@@ -13292,7 +13292,7 @@ char * wpa_supplicant_ctrl_iface_process
++@@ -13214,7 +13214,7 @@ char * wpa_supplicant_ctrl_iface_process
+  		if (wpas_ctrl_iface_coloc_intf_report(wpa_s, buf + 18))
+  			reply_len = -1;
+  #endif /* CONFIG_WNM */
+@@ -22,7 +22,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+  	} else if (os_strncmp(buf, "DISASSOC_IMMINENT ", 18) == 0) {
+  		if (ap_ctrl_iface_disassoc_imminent(wpa_s, buf + 18))
+  			reply_len = -1;
+-@@ -13302,7 +13302,7 @@ char * wpa_supplicant_ctrl_iface_process
++@@ -13224,7 +13224,7 @@ char * wpa_supplicant_ctrl_iface_process
+  	} else if (os_strncmp(buf, "BSS_TM_REQ ", 11) == 0) {
+  		if (ap_ctrl_iface_bss_tm_req(wpa_s, buf + 11))
+  			reply_len = -1;
+diff --git a/package/network/services/hostapd/patches/220-indicate-features.patch b/package/network/services/hostapd/patches/220-indicate-features.patch
+index 13a5c38631d0..006a567c338c 100644
+--- a/package/network/services/hostapd/patches/220-indicate-features.patch
++++ b/package/network/services/hostapd/patches/220-indicate-features.patch
+@@ -15,7 +15,7 @@ Subject: [PATCH] hostapd: support optional argument for the -v switch of
+  
+  struct hapd_global {
+  	void **drv_priv;
+-@@ -825,7 +825,7 @@ int main(int argc, char *argv[])
++@@ -806,7 +806,7 @@ int main(int argc, char *argv[])
+  	wpa_supplicant_event = hostapd_wpa_event;
+  	wpa_supplicant_event_global = hostapd_wpa_event_global;
+  	for (;;) {
+@@ -24,7 +24,7 @@ Subject: [PATCH] hostapd: support optional argument for the -v switch of
+  		if (c < 0)
+  			break;
+  		switch (c) {
+-@@ -862,6 +862,8 @@ int main(int argc, char *argv[])
++@@ -843,6 +843,8 @@ int main(int argc, char *argv[])
+  			break;
+  #endif /* CONFIG_DEBUG_LINUX_TRACING */
+  		case 'v':
+diff --git a/package/network/services/hostapd/patches/250-hostapd_cli_ifdef.patch b/package/network/services/hostapd/patches/250-hostapd_cli_ifdef.patch
+index 90737b2ac0e9..b6421e9d7595 100644
+--- a/package/network/services/hostapd/patches/250-hostapd_cli_ifdef.patch
++++ b/package/network/services/hostapd/patches/250-hostapd_cli_ifdef.patch
+@@ -5,7 +5,7 @@ Subject: [PATCH] hostapd: support wps in hostapd_cli even when built from the
+ 
+ --- a/hostapd/hostapd_cli.c
+ +++ b/hostapd/hostapd_cli.c
+-@@ -409,7 +409,6 @@ static int hostapd_cli_cmd_disassociate(
++@@ -401,7 +401,6 @@ static int hostapd_cli_cmd_disassociate(
+  }
+  
+  
+@@ -13,7 +13,7 @@ Subject: [PATCH] hostapd: support wps in hostapd_cli even when built from the
+  static int hostapd_cli_cmd_signature(struct wpa_ctrl *ctrl, int argc,
+  				     char *argv[])
+  {
+-@@ -422,7 +421,6 @@ static int hostapd_cli_cmd_signature(str
++@@ -414,7 +413,6 @@ static int hostapd_cli_cmd_signature(str
+  	os_snprintf(buf, sizeof(buf), "SIGNATURE %s", argv[0]);
+  	return wpa_ctrl_command(ctrl, buf);
+  }
+@@ -21,7 +21,7 @@ Subject: [PATCH] hostapd: support wps in hostapd_cli even when built from the
+  
+  
+  static int hostapd_cli_cmd_sa_query(struct wpa_ctrl *ctrl, int argc,
+-@@ -439,7 +437,6 @@ static int hostapd_cli_cmd_sa_query(stru
++@@ -431,7 +429,6 @@ static int hostapd_cli_cmd_sa_query(stru
+  }
+  
+  
+@@ -29,7 +29,7 @@ Subject: [PATCH] hostapd: support wps in hostapd_cli even when built from the
+  static int hostapd_cli_cmd_wps_pin(struct wpa_ctrl *ctrl, int argc,
+  				   char *argv[])
+  {
+-@@ -665,7 +662,6 @@ static int hostapd_cli_cmd_wps_config(st
++@@ -657,7 +654,6 @@ static int hostapd_cli_cmd_wps_config(st
+  			 ssid_hex, argv[1]);
+  	return wpa_ctrl_command(ctrl, buf);
+  }
+@@ -37,7 +37,7 @@ Subject: [PATCH] hostapd: support wps in hostapd_cli even when built from the
+  
+  
+  static int hostapd_cli_cmd_disassoc_imminent(struct wpa_ctrl *ctrl, int argc,
+-@@ -1694,13 +1690,10 @@ static const struct hostapd_cli_cmd host
++@@ -1670,13 +1666,10 @@ static const struct hostapd_cli_cmd host
+  	{ "disassociate", hostapd_cli_cmd_disassociate,
+  	  hostapd_complete_stations,
+  	  "<addr> = disassociate a station" },
+@@ -51,7 +51,7 @@ Subject: [PATCH] hostapd: support wps in hostapd_cli even when built from the
+  	{ "wps_pin", hostapd_cli_cmd_wps_pin, NULL,
+  	  "<uuid> <pin> [timeout] [addr] = add WPS Enrollee PIN" },
+  	{ "wps_check_pin", hostapd_cli_cmd_wps_check_pin, NULL,
+-@@ -1725,7 +1718,6 @@ static const struct hostapd_cli_cmd host
++@@ -1701,7 +1694,6 @@ static const struct hostapd_cli_cmd host
+  	  "<SSID> <auth> <encr> <key> = configure AP" },
+  	{ "wps_get_status", hostapd_cli_cmd_wps_get_status, NULL,
+  	  "= show current WPS status" },
+diff --git a/package/network/services/hostapd/patches/252-disable_ctrl_iface_mib.patch b/package/network/services/hostapd/patches/252-disable_ctrl_iface_mib.patch
+index 0801a93bcd6e..c65b2b181e34 100644
+--- a/package/network/services/hostapd/patches/252-disable_ctrl_iface_mib.patch
++++ b/package/network/services/hostapd/patches/252-disable_ctrl_iface_mib.patch
+@@ -4,7 +4,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+ 
+ --- a/hostapd/Makefile
+ +++ b/hostapd/Makefile
+-@@ -222,6 +222,9 @@ endif
++@@ -221,6 +221,9 @@ endif
+  ifdef CONFIG_NO_CTRL_IFACE
+  CFLAGS += -DCONFIG_NO_CTRL_IFACE
+  else
+@@ -16,7 +16,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  else
+ --- a/hostapd/ctrl_iface.c
+ +++ b/hostapd/ctrl_iface.c
+-@@ -4057,6 +4057,7 @@ static int hostapd_ctrl_iface_receive_pr
++@@ -3897,6 +3897,7 @@ static int hostapd_ctrl_iface_receive_pr
+  						      reply_size);
+  	} else if (os_strcmp(buf, "STATUS-DRIVER") == 0) {
+  		reply_len = hostapd_drv_status(hapd, reply, reply_size);
+@@ -24,7 +24,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  	} else if (os_strcmp(buf, "MIB") == 0) {
+  		reply_len = ieee802_11_get_mib(hapd, reply, reply_size);
+  		if (reply_len >= 0) {
+-@@ -4098,6 +4099,7 @@ static int hostapd_ctrl_iface_receive_pr
++@@ -3938,6 +3939,7 @@ static int hostapd_ctrl_iface_receive_pr
+  	} else if (os_strncmp(buf, "STA-NEXT ", 9) == 0) {
+  		reply_len = hostapd_ctrl_iface_sta_next(hapd, buf + 9, reply,
+  							reply_size);
+@@ -88,7 +88,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  static int hostapd_ctrl_iface_sta_mib(struct hostapd_data *hapd,
+  				      struct sta_info *sta,
+  				      char *buf, size_t buflen)
+-@@ -562,6 +562,7 @@ int hostapd_ctrl_iface_sta_next(struct h
++@@ -539,6 +539,7 @@ int hostapd_ctrl_iface_sta_next(struct h
+  	return hostapd_ctrl_iface_sta_mib(hapd, sta->next, buf, buflen);
+  }
+  
+@@ -96,7 +96,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  
+  #ifdef CONFIG_P2P_MANAGER
+  static int p2p_manager_disconnect(struct hostapd_data *hapd, u16 stype,
+-@@ -1016,12 +1017,12 @@ int hostapd_ctrl_iface_status(struct hos
++@@ -951,12 +952,12 @@ int hostapd_ctrl_iface_status(struct hos
+  			return len;
+  		len += ret;
+  	}
+@@ -113,7 +113,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  		if (os_snprintf_error(buflen - len, ret))
+ --- a/src/ap/ieee802_1x.c
+ +++ b/src/ap/ieee802_1x.c
+-@@ -2869,6 +2869,7 @@ static const char * bool_txt(bool val)
++@@ -2837,6 +2837,7 @@ static const char * bool_txt(bool val)
+  	return val ? "TRUE" : "FALSE";
+  }
+  
+@@ -121,7 +121,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  
+  int ieee802_1x_get_mib(struct hostapd_data *hapd, char *buf, size_t buflen)
+  {
+-@@ -3055,6 +3056,7 @@ int ieee802_1x_get_mib_sta(struct hostap
++@@ -3023,6 +3024,7 @@ int ieee802_1x_get_mib_sta(struct hostap
+  	return len;
+  }
+  
+@@ -131,7 +131,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  static void ieee802_1x_wnm_notif_send(void *eloop_ctx, void *timeout_ctx)
+ --- a/src/ap/wpa_auth.c
+ +++ b/src/ap/wpa_auth.c
+-@@ -6141,6 +6141,7 @@ static const char * wpa_bool_txt(int val
++@@ -5583,6 +5583,7 @@ static const char * wpa_bool_txt(int val
+  	return val ? "TRUE" : "FALSE";
+  }
+  
+@@ -139,7 +139,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  
+  #define RSN_SUITE "%02x-%02x-%02x-%d"
+  #define RSN_SUITE_ARG(s) \
+-@@ -6293,7 +6294,7 @@ int wpa_get_mib_sta(struct wpa_state_mac
++@@ -5735,7 +5736,7 @@ int wpa_get_mib_sta(struct wpa_state_mac
+  
+  	return len;
+  }
+@@ -150,7 +150,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  {
+ --- a/src/rsn_supp/wpa.c
+ +++ b/src/rsn_supp/wpa.c
+-@@ -4155,6 +4155,8 @@ static u32 wpa_key_mgmt_suite(struct wpa
++@@ -3943,6 +3943,8 @@ static u32 wpa_key_mgmt_suite(struct wpa
+  }
+  
+  
+@@ -159,7 +159,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  #define RSN_SUITE "%02x-%02x-%02x-%d"
+  #define RSN_SUITE_ARG(s) \
+  ((s) >> 24) & 0xff, ((s) >> 16) & 0xff, ((s) >> 8) & 0xff, (s) & 0xff
+-@@ -4236,6 +4238,7 @@ int wpa_sm_get_mib(struct wpa_sm *sm, ch
++@@ -4024,6 +4026,7 @@ int wpa_sm_get_mib(struct wpa_sm *sm, ch
+  
+  	return (int) len;
+  }
+@@ -169,7 +169,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  
+ --- a/wpa_supplicant/Makefile
+ +++ b/wpa_supplicant/Makefile
+-@@ -1039,6 +1039,9 @@ ifdef CONFIG_FILS
++@@ -1038,6 +1038,9 @@ ifdef CONFIG_FILS
+  OBJS += ../src/ap/fils_hlp.o
+  endif
+  ifdef CONFIG_CTRL_IFACE
+@@ -201,7 +201,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  		if (wpa_s->ap_iface) {
+  			pos += ap_ctrl_iface_wpa_get_status(wpa_s, pos,
+  							    end - pos,
+-@@ -12620,6 +12620,7 @@ char * wpa_supplicant_ctrl_iface_process
++@@ -12542,6 +12542,7 @@ char * wpa_supplicant_ctrl_iface_process
+  			reply_len = -1;
+  	} else if (os_strncmp(buf, "NOTE ", 5) == 0) {
+  		wpa_printf(MSG_INFO, "NOTE: %s", buf + 5);
+@@ -209,7 +209,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  	} else if (os_strcmp(buf, "MIB") == 0) {
+  		reply_len = wpa_sm_get_mib(wpa_s->wpa, reply, reply_size);
+  		if (reply_len >= 0) {
+-@@ -12632,6 +12633,7 @@ char * wpa_supplicant_ctrl_iface_process
++@@ -12554,6 +12555,7 @@ char * wpa_supplicant_ctrl_iface_process
+  				reply_size - reply_len);
+  #endif /* CONFIG_MACSEC */
+  		}
+@@ -217,7 +217,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  	} else if (os_strncmp(buf, "STATUS", 6) == 0) {
+  		reply_len = wpa_supplicant_ctrl_iface_status(
+  			wpa_s, buf + 6, reply, reply_size);
+-@@ -13120,6 +13122,7 @@ char * wpa_supplicant_ctrl_iface_process
++@@ -13042,6 +13044,7 @@ char * wpa_supplicant_ctrl_iface_process
+  		reply_len = wpa_supplicant_ctrl_iface_bss(
+  			wpa_s, buf + 4, reply, reply_size);
+  #ifdef CONFIG_AP
+@@ -225,7 +225,7 @@ Subject: [PATCH] Remove some unnecessary control interface functionality
+  	} else if (os_strcmp(buf, "STA-FIRST") == 0) {
+  		reply_len = ap_ctrl_iface_sta_first(wpa_s, reply, reply_size);
+  	} else if (os_strncmp(buf, "STA ", 4) == 0) {
+-@@ -13128,12 +13131,15 @@ char * wpa_supplicant_ctrl_iface_process
++@@ -13050,12 +13053,15 @@ char * wpa_supplicant_ctrl_iface_process
+  	} else if (os_strncmp(buf, "STA-NEXT ", 9) == 0) {
+  		reply_len = ap_ctrl_iface_sta_next(wpa_s, buf + 9, reply,
+  						   reply_size);
+diff --git a/package/network/services/hostapd/patches/300-noscan.patch b/package/network/services/hostapd/patches/300-noscan.patch
+index 6deb2722b371..9b3f401b0353 100644
+--- a/package/network/services/hostapd/patches/300-noscan.patch
++++ b/package/network/services/hostapd/patches/300-noscan.patch
+@@ -5,7 +5,7 @@ Subject: [PATCH] Add noscan, no_ht_coex config options
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -3747,6 +3747,10 @@ static int hostapd_config_fill(struct ho
++@@ -3656,6 +3656,10 @@ static int hostapd_config_fill(struct ho
+  		if (bss->ocv && !bss->ieee80211w)
+  			bss->ieee80211w = 1;
+  #endif /* CONFIG_OCV */
+@@ -18,7 +18,7 @@ Subject: [PATCH] Add noscan, no_ht_coex config options
+  	} else if (os_strcmp(buf, "ht_capab") == 0) {
+ --- a/src/ap/ap_config.h
+ +++ b/src/ap/ap_config.h
+-@@ -1122,6 +1122,8 @@ struct hostapd_config {
++@@ -1093,6 +1093,8 @@ struct hostapd_config {
+  
+  	int ht_op_mode_fixed;
+  	u16 ht_capab;
+@@ -29,7 +29,7 @@ Subject: [PATCH] Add noscan, no_ht_coex config options
+  	int no_pri_sec_switch;
+ --- a/src/ap/hw_features.c
+ +++ b/src/ap/hw_features.c
+-@@ -573,7 +573,8 @@ static int ieee80211n_check_40mhz(struct
++@@ -544,7 +544,8 @@ static int ieee80211n_check_40mhz(struct
+  	int ret;
+  
+  	/* Check that HT40 is used and PRI / SEC switch is allowed */
+@@ -41,7 +41,7 @@ Subject: [PATCH] Add noscan, no_ht_coex config options
+  	hostapd_set_state(iface, HAPD_IFACE_HT_SCAN);
+ --- a/src/ap/ieee802_11_ht.c
+ +++ b/src/ap/ieee802_11_ht.c
+-@@ -279,6 +279,9 @@ void hostapd_2040_coex_action(struct hos
++@@ -239,6 +239,9 @@ void hostapd_2040_coex_action(struct hos
+  		return;
+  	}
+  
+@@ -51,7 +51,7 @@ Subject: [PATCH] Add noscan, no_ht_coex config options
+  	if (len < IEEE80211_HDRLEN + 2 + sizeof(*bc_ie)) {
+  		wpa_printf(MSG_DEBUG,
+  			   "Ignore too short 20/40 BSS Coexistence Management frame");
+-@@ -439,6 +442,9 @@ void ht40_intolerant_add(struct hostapd_
++@@ -399,6 +402,9 @@ void ht40_intolerant_add(struct hostapd_
+  	if (iface->current_mode->mode != HOSTAPD_MODE_IEEE80211G)
+  		return;
+  
+diff --git a/package/network/services/hostapd/patches/310-rescan_immediately.patch b/package/network/services/hostapd/patches/310-rescan_immediately.patch
+index 038bce9e9d35..57e13dec8bd8 100644
+--- a/package/network/services/hostapd/patches/310-rescan_immediately.patch
++++ b/package/network/services/hostapd/patches/310-rescan_immediately.patch
+@@ -5,7 +5,7 @@ Subject: [PATCH] rescan_immediately.patch
+ 
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -6073,7 +6073,7 @@ wpa_supplicant_alloc(struct wpa_supplica
++@@ -5870,7 +5870,7 @@ wpa_supplicant_alloc(struct wpa_supplica
+  	if (wpa_s == NULL)
+  		return NULL;
+  	wpa_s->scan_req = INITIAL_SCAN_REQ;
+diff --git a/package/network/services/hostapd/patches/330-nl80211_fix_set_freq.patch b/package/network/services/hostapd/patches/330-nl80211_fix_set_freq.patch
+index e757a6df0052..70ec6dc63b0d 100644
+--- a/package/network/services/hostapd/patches/330-nl80211_fix_set_freq.patch
++++ b/package/network/services/hostapd/patches/330-nl80211_fix_set_freq.patch
+@@ -5,7 +5,7 @@ Subject: [PATCH] nl80211_fix_set_freq.patch
+ 
+ --- a/src/drivers/driver_nl80211.c
+ +++ b/src/drivers/driver_nl80211.c
+-@@ -5512,7 +5512,7 @@ static int nl80211_set_channel(struct i8
++@@ -5483,7 +5483,7 @@ static int nl80211_set_channel(struct i8
+  		   freq->he_enabled, freq->eht_enabled, freq->bandwidth,
+  		   freq->center_freq1, freq->center_freq2);
+  
+diff --git a/package/network/services/hostapd/patches/350-nl80211_del_beacon_bss.patch b/package/network/services/hostapd/patches/350-nl80211_del_beacon_bss.patch
+index c3b3ded908cc..56e428a260f1 100644
+--- a/package/network/services/hostapd/patches/350-nl80211_del_beacon_bss.patch
++++ b/package/network/services/hostapd/patches/350-nl80211_del_beacon_bss.patch
+@@ -4,13 +4,22 @@ Subject: [PATCH] nl80211_del_beacon_bss.patch
+ 
+ --- a/src/drivers/driver_nl80211.c
+ +++ b/src/drivers/driver_nl80211.c
+-@@ -6253,8 +6253,7 @@ static void nl80211_teardown_ap(struct i
++@@ -6171,8 +6171,7 @@ static void nl80211_teardown_ap(struct i802_bss *bss)
+  		nl80211_mgmt_unsubscribe(bss, "AP teardown");
+  
+  	nl80211_put_wiphy_data_ap(bss);
+ -	if (bss->flink)
+ -		bss->flink->beacon_set = 0;
+-+	wpa_driver_nl80211_del_beacon_all(bss);
+++	 wpa_driver_nl80211_del_beacon_all(bss);
+  }
+  
+  
++@@ -8986,8 +8985,6 @@ static int wpa_driver_nl80211_if_remove(struct i802_bss *bss,
++ 		wpa_printf(MSG_DEBUG, "nl80211: First BSS - reassign context");
++ 		nl80211_teardown_ap(bss);
++ 		nl80211_remove_links(bss);
++-		if (!bss->added_if && !drv->first_bss->next)
++-			wpa_driver_nl80211_del_beacon_all(bss);
++ 		nl80211_destroy_bss(bss);
++ 		if (!bss->added_if)
++ 			i802_set_iface_flags(bss, 0);
+diff --git a/package/network/services/hostapd/patches/381-hostapd_cli_UNKNOWN-COMMAND.patch b/package/network/services/hostapd/patches/381-hostapd_cli_UNKNOWN-COMMAND.patch
+index 29026ac9d1c0..e68edacb4406 100644
+--- a/package/network/services/hostapd/patches/381-hostapd_cli_UNKNOWN-COMMAND.patch
++++ b/package/network/services/hostapd/patches/381-hostapd_cli_UNKNOWN-COMMAND.patch
+@@ -11,7 +11,7 @@ if CONFIG_CTRL_IFACE_MIB is not defined.
+ 
+ --- a/hostapd/hostapd_cli.c
+ +++ b/hostapd/hostapd_cli.c
+-@@ -761,7 +761,7 @@ static int wpa_ctrl_command_sta(struct w
++@@ -753,7 +753,7 @@ static int wpa_ctrl_command_sta(struct w
+  	}
+  
+  	buf[len] = '\0';
+diff --git a/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch b/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch
+index cc7b1317872f..ac1c9280b756 100644
+--- a/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch
++++ b/package/network/services/hostapd/patches/460-wpa_supplicant-add-new-config-params-to-be-used-with.patch
+@@ -14,7 +14,7 @@ Signed-hostap: Antonio Quartulli <ordex@autistici.org>
+ 
+ --- a/src/drivers/driver.h
+ +++ b/src/drivers/driver.h
+-@@ -1004,6 +1004,9 @@ struct wpa_driver_associate_params {
++@@ -971,6 +971,9 @@ struct wpa_driver_associate_params {
+  	 * responsible for selecting with which BSS to associate. */
+  	const u8 *bssid;
+  
+@@ -155,7 +155,7 @@ Signed-hostap: Antonio Quartulli <ordex@autistici.org>
+  	 * macsec_policy - Determines the policy for MACsec secure session
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -4435,6 +4435,12 @@ static void wpas_start_assoc_cb(struct w
++@@ -4249,6 +4249,12 @@ static void wpas_start_assoc_cb(struct w
+  			params.beacon_int = ssid->beacon_int;
+  		else
+  			params.beacon_int = wpa_s->conf->beacon_int;
+diff --git a/package/network/services/hostapd/patches/463-add-mcast_rate-to-11s.patch b/package/network/services/hostapd/patches/463-add-mcast_rate-to-11s.patch
+index 80ccb1c2071b..c24ca46e969f 100644
+--- a/package/network/services/hostapd/patches/463-add-mcast_rate-to-11s.patch
++++ b/package/network/services/hostapd/patches/463-add-mcast_rate-to-11s.patch
+@@ -19,7 +19,7 @@ Tested-by: Simon Wunderlich <simon.wunderlich@openmesh.com>
+ 
+ --- a/src/drivers/driver.h
+ +++ b/src/drivers/driver.h
+-@@ -1920,6 +1920,7 @@ struct wpa_driver_mesh_join_params {
++@@ -1876,6 +1876,7 @@ struct wpa_driver_mesh_join_params {
+  #define WPA_DRIVER_MESH_FLAG_AMPE	0x00000008
+  	unsigned int flags;
+  	bool handle_dfs;
+@@ -29,7 +29,7 @@ Tested-by: Simon Wunderlich <simon.wunderlich@openmesh.com>
+  struct wpa_driver_set_key_params {
+ --- a/src/drivers/driver_nl80211.c
+ +++ b/src/drivers/driver_nl80211.c
+-@@ -12142,6 +12142,18 @@ static int nl80211_put_mesh_id(struct nl
++@@ -11850,6 +11850,18 @@ static int nl80211_put_mesh_id(struct nl
+  }
+  
+  
+@@ -48,7 +48,7 @@ Tested-by: Simon Wunderlich <simon.wunderlich@openmesh.com>
+  static int nl80211_put_mesh_config(struct nl_msg *msg,
+  				   struct wpa_driver_mesh_bss_params *params)
+  {
+-@@ -12203,6 +12215,7 @@ static int nl80211_join_mesh(struct i802
++@@ -11911,6 +11923,7 @@ static int nl80211_join_mesh(struct i802
+  	    nl80211_put_basic_rates(msg, params->basic_rates) ||
+  	    nl80211_put_mesh_id(msg, params->meshid, params->meshid_len) ||
+  	    nl80211_put_beacon_int(msg, params->beacon_int) ||
+diff --git a/package/network/services/hostapd/patches/464-fix-mesh-obss-check.patch b/package/network/services/hostapd/patches/464-fix-mesh-obss-check.patch
+index 9d39db5a634e..664f27bd63ad 100644
+--- a/package/network/services/hostapd/patches/464-fix-mesh-obss-check.patch
++++ b/package/network/services/hostapd/patches/464-fix-mesh-obss-check.patch
+@@ -5,7 +5,7 @@ Subject: [PATCH] Fix issues with disabling obss scan when using fixed_freq on
+ 
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -3234,6 +3234,10 @@ void ibss_mesh_setup_freq(struct wpa_sup
++@@ -3100,6 +3100,10 @@ void ibss_mesh_setup_freq(struct wpa_sup
+  
+  	freq->freq = ssid->frequency;
+  
+diff --git a/package/network/services/hostapd/patches/465-hostapd-config-support-random-BSS-color.patch b/package/network/services/hostapd/patches/465-hostapd-config-support-random-BSS-color.patch
+index 16962024456d..8da7a2948eac 100644
+--- a/package/network/services/hostapd/patches/465-hostapd-config-support-random-BSS-color.patch
++++ b/package/network/services/hostapd/patches/465-hostapd-config-support-random-BSS-color.patch
+@@ -13,7 +13,7 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -3801,6 +3801,8 @@ static int hostapd_config_fill(struct ho
++@@ -3708,6 +3708,8 @@ static int hostapd_config_fill(struct ho
+  	} else if (os_strcmp(buf, "he_bss_color") == 0) {
+  		conf->he_op.he_bss_color = atoi(pos) & 0x3f;
+  		conf->he_op.he_bss_color_disabled = 0;
+diff --git a/package/network/services/hostapd/patches/470-survey_data_fallback.patch b/package/network/services/hostapd/patches/470-survey_data_fallback.patch
+index 43e30b14e933..1ae2c599ebb0 100644
+--- a/package/network/services/hostapd/patches/470-survey_data_fallback.patch
++++ b/package/network/services/hostapd/patches/470-survey_data_fallback.patch
+@@ -4,7 +4,7 @@ Subject: [PATCH] hostapd: implement fallback for incomplete survey data
+ 
+ --- a/src/ap/acs.c
+ +++ b/src/ap/acs.c
+-@@ -471,17 +471,17 @@ static int acs_get_bw_center_chan(int fr
++@@ -467,17 +467,17 @@ static int acs_get_bw_center_chan(int fr
+  static int acs_survey_is_sufficient(struct freq_survey *survey)
+  {
+  	if (!(survey->filled & SURVEY_HAS_NF)) {
+@@ -24,7 +24,7 @@ Subject: [PATCH] hostapd: implement fallback for incomplete survey data
+  	}
+  
+  	if (!(survey->filled & SURVEY_HAS_CHAN_TIME_BUSY) &&
+-@@ -489,7 +489,6 @@ static int acs_survey_is_sufficient(stru
++@@ -485,7 +485,6 @@ static int acs_survey_is_sufficient(stru
+  		wpa_printf(MSG_INFO,
+  			   "ACS: Survey for freq %d is missing RX and busy time (at least one is required)",
+  			   survey->freq);
+diff --git a/package/network/services/hostapd/patches/590-rrm-wnm-statistics.patch b/package/network/services/hostapd/patches/590-rrm-wnm-statistics.patch
+index be09ed319c96..e1bb37ea55f1 100644
+--- a/package/network/services/hostapd/patches/590-rrm-wnm-statistics.patch
++++ b/package/network/services/hostapd/patches/590-rrm-wnm-statistics.patch
+@@ -10,7 +10,7 @@ method.
+ 
+ --- a/src/ap/hostapd.h
+ +++ b/src/ap/hostapd.h
+-@@ -185,6 +185,21 @@ struct mld_link_info {
++@@ -163,6 +163,21 @@ struct hostapd_sae_commit_queue {
+  };
+  
+  /**
+@@ -32,9 +32,9 @@ method.
+   * struct hostapd_data - hostapd per-BSS data structure
+   */
+  struct hostapd_data {
+-@@ -198,6 +213,9 @@ struct hostapd_data {
++@@ -182,6 +197,9 @@ struct hostapd_data {
+  
+- 	u8 own_addr[ETH_ALEN];
++ 	struct hostapd_data *mld_first_bss;
+  
+ +	/* OpenWrt specific statistics */
+ +	struct hostapd_openwrt_stats openwrt_stats;
+diff --git a/package/network/services/hostapd/patches/600-ubus_support.patch b/package/network/services/hostapd/patches/600-ubus_support.patch
+index 256d1cfcc4bd..a4a21a092ea7 100644
+--- a/package/network/services/hostapd/patches/600-ubus_support.patch
++++ b/package/network/services/hostapd/patches/600-ubus_support.patch
+@@ -92,7 +92,7 @@ probe/assoc/auth requests via object subscribe.
+  		return 0;
+ --- a/src/ap/drv_callbacks.c
+ +++ b/src/ap/drv_callbacks.c
+-@@ -317,6 +317,10 @@ int hostapd_notif_assoc(struct hostapd_d
++@@ -316,6 +316,10 @@ int hostapd_notif_assoc(struct hostapd_d
+  	struct hostapd_iface *iface = hapd->iface;
+  #endif /* CONFIG_OWE */
+  	bool updated = false;
+@@ -103,7 +103,7 @@ probe/assoc/auth requests via object subscribe.
+  
+  	if (addr == NULL) {
+  		/*
+-@@ -461,6 +465,12 @@ int hostapd_notif_assoc(struct hostapd_d
++@@ -460,6 +464,12 @@ int hostapd_notif_assoc(struct hostapd_d
+  		goto fail;
+  	}
+  
+@@ -195,7 +195,7 @@ probe/assoc/auth requests via object subscribe.
+  struct hostapd_iface * hostapd_alloc_iface(void);
+ --- a/src/ap/ieee802_11.c
+ +++ b/src/ap/ieee802_11.c
+-@@ -2897,7 +2897,7 @@ static void handle_auth(struct hostapd_d
++@@ -2895,7 +2895,7 @@ static void handle_auth(struct hostapd_d
+  	u16 auth_alg, auth_transaction, status_code;
+  	u16 resp = WLAN_STATUS_SUCCESS;
+  	struct sta_info *sta = NULL;
+@@ -204,7 +204,7 @@ probe/assoc/auth requests via object subscribe.
+  	u16 fc;
+  	const u8 *challenge = NULL;
+  	u8 resp_ies[2 + WLAN_AUTH_CHALLENGE_LEN];
+-@@ -2908,6 +2908,11 @@ static void handle_auth(struct hostapd_d
++@@ -2906,6 +2906,11 @@ static void handle_auth(struct hostapd_d
+  #ifdef CONFIG_IEEE80211BE
+  	bool mld_sta = false;
+  #endif /* CONFIG_IEEE80211BE */
+@@ -216,7 +216,7 @@ probe/assoc/auth requests via object subscribe.
+  
+  	if (len < IEEE80211_HDRLEN + sizeof(mgmt->u.auth)) {
+  		wpa_printf(MSG_INFO, "handle_auth - too short payload (len=%lu)",
+-@@ -3104,6 +3109,13 @@ static void handle_auth(struct hostapd_d
++@@ -3102,6 +3107,13 @@ static void handle_auth(struct hostapd_d
+  		resp = WLAN_STATUS_UNSPECIFIED_FAILURE;
+  		goto fail;
+  	}
+@@ -230,7 +230,7 @@ probe/assoc/auth requests via object subscribe.
+  	if (res == HOSTAPD_ACL_PENDING)
+  		return;
+  
+-@@ -5367,7 +5379,7 @@ static void handle_assoc(struct hostapd_
++@@ -5365,7 +5377,7 @@ static void handle_assoc(struct hostapd_
+  	int resp = WLAN_STATUS_SUCCESS;
+  	u16 reply_res = WLAN_STATUS_UNSPECIFIED_FAILURE;
+  	const u8 *pos;
+@@ -239,7 +239,7 @@ probe/assoc/auth requests via object subscribe.
+  	struct sta_info *sta;
+  	u8 *tmp = NULL;
+  #ifdef CONFIG_FILS
+-@@ -5609,6 +5621,11 @@ static void handle_assoc(struct hostapd_
++@@ -5607,6 +5619,11 @@ static void handle_assoc(struct hostapd_
+  		left = res;
+  	}
+  #endif /* CONFIG_FILS */
+@@ -251,7 +251,7 @@ probe/assoc/auth requests via object subscribe.
+  
+  	/* followed by SSID and Supported rates; and HT capabilities if 802.11n
+  	 * is used */
+-@@ -5711,6 +5728,13 @@ static void handle_assoc(struct hostapd_
++@@ -5709,6 +5726,13 @@ static void handle_assoc(struct hostapd_
+  	if (set_beacon)
+  		ieee802_11_update_beacons(hapd->iface);
+  
+@@ -265,7 +265,7 @@ probe/assoc/auth requests via object subscribe.
+   fail:
+  
+  	/*
+-@@ -5940,6 +5964,7 @@ static void handle_disassoc(struct hosta
++@@ -5938,6 +5962,7 @@ static void handle_disassoc(struct hosta
+  			   (unsigned long) len);
+  		return;
+  	}
+@@ -273,7 +273,7 @@ probe/assoc/auth requests via object subscribe.
+  
+  	sta = ap_get_sta(hapd, mgmt->sa);
+  	if (!sta) {
+-@@ -5971,6 +5996,8 @@ static void handle_deauth(struct hostapd
++@@ -5969,6 +5994,8 @@ static void handle_deauth(struct hostapd
+  	/* Clear the PTKSA cache entries for PASN */
+  	ptksa_cache_flush(hapd->ptksa, mgmt->sa, WPA_CIPHER_NONE);
+  
+@@ -294,15 +294,14 @@ probe/assoc/auth requests via object subscribe.
+  }
+  
+  
+-@@ -406,7 +409,7 @@ void hostapd_handle_radio_measurement(st
++@@ -406,6 +409,7 @@ void hostapd_handle_radio_measurement(st
+  		hostapd_handle_nei_report_req(hapd, buf, len);
+  		break;
+  	case WLAN_RRM_LINK_MEASUREMENT_REPORT:
+--		hostapd_handle_link_mesr_report(hapd, buf, len);
+ +		hostapd_ubus_handle_link_measurement(hapd, buf, len);
++ 		hostapd_handle_link_mesr_report(hapd, buf, len);
+  		break;
+  	default:
+- 		wpa_printf(MSG_DEBUG, "RRM action %u is not supported",
+ --- a/src/ap/sta_info.c
+ +++ b/src/ap/sta_info.c
+ @@ -542,6 +542,7 @@ void ap_handle_timer(void *eloop_ctx, vo
+diff --git a/package/network/services/hostapd/patches/601-ucode_support.patch b/package/network/services/hostapd/patches/601-ucode_support.patch
+index 13fd2b1b518a..c8c978fb1d75 100644
+--- a/package/network/services/hostapd/patches/601-ucode_support.patch
++++ b/package/network/services/hostapd/patches/601-ucode_support.patch
+@@ -8,7 +8,7 @@ as adding/removing interfaces.
+ 
+ --- a/hostapd/Makefile
+ +++ b/hostapd/Makefile
+-@@ -169,9 +169,21 @@ OBJS += ../src/eapol_auth/eapol_auth_sm.
++@@ -168,9 +168,21 @@ OBJS += ../src/eapol_auth/eapol_auth_sm.
+  
+  ifdef CONFIG_UBUS
+  CFLAGS += -DUBUS_SUPPORT
+@@ -34,7 +34,7 @@ as adding/removing interfaces.
+  ifdef CONFIG_CODE_COVERAGE
+ --- a/hostapd/ctrl_iface.c
+ +++ b/hostapd/ctrl_iface.c
+-@@ -5998,6 +5998,7 @@ try_again:
++@@ -5487,6 +5487,7 @@ try_again:
+  		return -1;
+  	}
+  
+@@ -42,7 +42,7 @@ as adding/removing interfaces.
+  	wpa_msg_register_cb(hostapd_ctrl_iface_msg_cb);
+  
+  	return 0;
+-@@ -6099,6 +6100,7 @@ fail:
++@@ -5588,6 +5589,7 @@ fail:
+  	os_free(fname);
+  
+  	interface->global_ctrl_sock = s;
+@@ -52,7 +52,7 @@ as adding/removing interfaces.
+  
+ --- a/hostapd/main.c
+ +++ b/hostapd/main.c
+-@@ -1033,6 +1033,7 @@ int main(int argc, char *argv[])
++@@ -1014,6 +1014,7 @@ int main(int argc, char *argv[])
+  	}
+  
+  	hostapd_global_ctrl_iface_init(&interfaces);
+@@ -60,7 +60,7 @@ as adding/removing interfaces.
+  
+  	if (hostapd_global_run(&interfaces, daemonize, pid_file)) {
+  		wpa_printf(MSG_ERROR, "Failed to start eloop");
+-@@ -1042,6 +1043,7 @@ int main(int argc, char *argv[])
++@@ -1023,6 +1024,7 @@ int main(int argc, char *argv[])
+  	ret = 0;
+  
+   out:
+@@ -70,7 +70,7 @@ as adding/removing interfaces.
+  	for (i = 0; i < interfaces.count; i++) {
+ --- a/src/ap/ap_drv_ops.h
+ +++ b/src/ap/ap_drv_ops.h
+-@@ -409,6 +409,23 @@ static inline int hostapd_drv_stop_ap(st
++@@ -399,6 +399,23 @@ static inline int hostapd_drv_stop_ap(st
+  	return hapd->driver->stop_ap(hapd->drv_priv, link_id);
+  }
+  
+@@ -105,7 +105,7 @@ as adding/removing interfaces.
+  	if (iface->config_fname == NULL) {
+  		/* Only in-memory config in use - assume it has been updated */
+  		hostapd_clear_old(iface);
+-@@ -475,6 +477,7 @@ void hostapd_free_hapd_data(struct hosta
++@@ -493,6 +495,7 @@ void hostapd_free_hapd_data(struct hosta
+  	hapd->beacon_set_done = 0;
+  
+  	wpa_printf(MSG_DEBUG, "%s(%s)", __func__, hapd->conf->iface);
+@@ -113,7 +113,7 @@ as adding/removing interfaces.
+  	hostapd_ubus_free_bss(hapd);
+  	accounting_deinit(hapd);
+  	hostapd_deinit_wpa(hapd);
+-@@ -729,6 +732,7 @@ void hostapd_cleanup_iface_partial(struc
++@@ -687,6 +690,7 @@ void hostapd_cleanup_iface_partial(struc
+  static void hostapd_cleanup_iface(struct hostapd_iface *iface)
+  {
+  	wpa_printf(MSG_DEBUG, "%s(%p)", __func__, iface);
+@@ -121,7 +121,7 @@ as adding/removing interfaces.
+  	eloop_cancel_timeout(hostapd_interface_setup_failure_handler, iface,
+  			     NULL);
+  
+-@@ -1318,6 +1322,7 @@ static int hostapd_start_beacon(struct h
++@@ -1276,6 +1280,7 @@ static int hostapd_start_beacon(struct h
+  		hapd->driver->set_operstate(hapd->drv_priv, 1);
+  
+  	hostapd_ubus_add_bss(hapd);
+@@ -129,7 +129,7 @@ as adding/removing interfaces.
+  
+  	return 0;
+  }
+-@@ -1393,8 +1398,7 @@ static int hostapd_bss_radius_init(struc
++@@ -1298,8 +1303,7 @@ static int hostapd_start_beacon(struct h
+   * initialized. Most of the modules that are initialized here will be
+   * deinitialized in hostapd_cleanup().
+   */
+@@ -139,25 +139,7 @@ as adding/removing interfaces.
+  {
+  	struct hostapd_bss_config *conf = hapd->conf;
+  	u8 ssid[SSID_MAX_LEN + 1];
+-@@ -1510,6 +1514,8 @@ setup_mld:
+- 	}
+- #endif /* CONFIG_IEEE80211BE */
+- 
+-+	hostapd_ucode_create_bss(hapd);
+-+
+- 	if (conf->wmm_enabled < 0)
+- 		conf->wmm_enabled = hapd->iconf->ieee80211n |
+- 			hapd->iconf->ieee80211ax;
+-@@ -2487,7 +2493,7 @@ static int hostapd_owe_iface_iter2(struc
+- #endif /* CONFIG_OWE */
+- 
+- 
+--static void hostapd_owe_update_trans(struct hostapd_iface *iface)
+-+void hostapd_owe_update_trans(struct hostapd_iface *iface)
+- {
+- #ifdef CONFIG_OWE
+- 	/* Check whether the enabled BSS can complete OWE transition mode
+-@@ -2954,7 +2960,7 @@ hostapd_alloc_bss_data(struct hostapd_if
++@@ -2790,7 +2794,7 @@ hostapd_alloc_bss_data(struct hostapd_if
+  }
+  
+  
+@@ -166,7 +148,7 @@ as adding/removing interfaces.
+  {
+  	if (!hapd)
+  		return;
+-@@ -4015,7 +4021,8 @@ int hostapd_remove_iface(struct hapd_int
++@@ -3608,7 +3612,8 @@ int hostapd_remove_iface(struct hapd_int
+  		hapd_iface = interfaces->iface[i];
+  		if (hapd_iface == NULL)
+  			return -1;
+@@ -186,7 +168,7 @@ as adding/removing interfaces.
+  
+  #define OCE_STA_CFON_ENABLED(hapd) \
+  	((hapd->conf->oce & OCE_STA_CFON) && \
+-@@ -52,6 +53,10 @@ struct hapd_interfaces {
++@@ -51,6 +52,10 @@ struct hapd_interfaces {
+  	struct hostapd_config * (*config_read_cb)(const char *config_fname);
+  	int (*ctrl_iface_init)(struct hostapd_data *hapd);
+  	void (*ctrl_iface_deinit)(struct hostapd_data *hapd);
+@@ -197,7 +179,7 @@ as adding/removing interfaces.
+  	int (*for_each_interface)(struct hapd_interfaces *interfaces,
+  				  int (*cb)(struct hostapd_iface *iface,
+  					    void *ctx), void *ctx);
+-@@ -208,6 +213,7 @@ struct hostapd_data {
++@@ -186,6 +191,7 @@ struct hostapd_data {
+  	struct hostapd_config *iconf;
+  	struct hostapd_bss_config *conf;
+  	struct hostapd_ubus_bss ubus;
+@@ -205,7 +187,7 @@ as adding/removing interfaces.
+  	int interface_added; /* virtual interface added for this BSS */
+  	unsigned int started:1;
+  	unsigned int disabled:1;
+-@@ -577,6 +583,7 @@ struct hostapd_mld {
++@@ -518,6 +524,7 @@ struct hostapd_sta_info {
+   */
+  struct hostapd_iface {
+  	struct hapd_interfaces *interfaces;
+@@ -213,7 +195,7 @@ as adding/removing interfaces.
+  	void *owner;
+  	char *config_fname;
+  	struct hostapd_config *conf;
+-@@ -787,6 +794,8 @@ struct hostapd_iface * hostapd_init(stru
++@@ -718,6 +725,8 @@ struct hostapd_iface * hostapd_init(stru
+  struct hostapd_iface *
+  hostapd_interface_init_bss(struct hapd_interfaces *interfaces, const char *phy,
+  			   const char *config_fname, int debug);
+@@ -222,17 +204,9 @@ as adding/removing interfaces.
+  void hostapd_new_assoc_sta(struct hostapd_data *hapd, struct sta_info *sta,
+  			   int reassoc);
+  void hostapd_interface_deinit_free(struct hostapd_iface *iface);
+-@@ -815,6 +824,7 @@ hostapd_switch_channel_fallback(struct h
+- void hostapd_cleanup_cs_params(struct hostapd_data *hapd);
+- void hostapd_periodic_iface(struct hostapd_iface *iface);
+- int hostapd_owe_trans_get_info(struct hostapd_data *hapd);
+-+void hostapd_owe_update_trans(struct hostapd_iface *iface);;
+- void hostapd_ocv_check_csa_sa_query(void *eloop_ctx, void *timeout_ctx);
+- 
+- void hostapd_switch_color(struct hostapd_data *hapd, u64 bitmap);
+ --- a/src/drivers/driver.h
+ +++ b/src/drivers/driver.h
+-@@ -3928,6 +3928,25 @@ struct wpa_driver_ops {
++@@ -3856,6 +3856,25 @@ struct wpa_driver_ops {
+  			 const char *ifname);
+  
+  	/**
+@@ -258,7 +232,7 @@ as adding/removing interfaces.
+  	 * set_sta_vlan - Bind a station into a specific interface (AP only)
+  	 * @priv: Private driver interface data
+  	 * @ifname: Interface (main or virtual BSS or VLAN)
+-@@ -6720,6 +6739,7 @@ union wpa_event_data {
++@@ -6510,6 +6529,7 @@ union wpa_event_data {
+  
+  	/**
+  	 * struct ch_switch
+@@ -266,7 +240,7 @@ as adding/removing interfaces.
+  	 * @freq: Frequency of new channel in MHz
+  	 * @ht_enabled: Whether this is an HT channel
+  	 * @ch_offset: Secondary channel offset
+-@@ -6730,6 +6750,7 @@ union wpa_event_data {
++@@ -6520,6 +6540,7 @@ union wpa_event_data {
+  	 * @punct_bitmap: Puncturing bitmap
+  	 */
+  	struct ch_switch {
+@@ -276,7 +250,7 @@ as adding/removing interfaces.
+  		int ch_offset;
+ --- a/src/drivers/driver_nl80211.c
+ +++ b/src/drivers/driver_nl80211.c
+-@@ -77,6 +77,16 @@ enum nlmsgerr_attrs {
++@@ -75,6 +75,16 @@ enum nlmsgerr_attrs {
+  
+  #endif /* ANDROID */
+  
+@@ -293,7 +267,7 @@ as adding/removing interfaces.
+  
+  static struct nl_sock * nl_create_handle(struct nl_cb *cb, const char *dbg)
+  {
+-@@ -431,6 +441,11 @@ static int no_seq_check(struct nl_msg *m
++@@ -429,6 +439,11 @@ static int no_seq_check(struct nl_msg *m
+  	return NL_OK;
+  }
+  
+@@ -305,7 +279,7 @@ as adding/removing interfaces.
+  
+  static void nl80211_nlmsg_clear(struct nl_msg *msg)
+  {
+-@@ -504,6 +519,8 @@ int send_and_recv(struct nl80211_global
++@@ -502,6 +517,8 @@ int send_and_recv(struct nl80211_global
+  	if (!msg)
+  		return -ENOMEM;
+  
+@@ -314,7 +288,7 @@ as adding/removing interfaces.
+  	err.err = -ENOMEM;
+  
+  	s_nl_cb = nl_socket_get_cb(nl_handle);
+-@@ -538,6 +555,7 @@ int send_and_recv(struct nl80211_global
++@@ -536,6 +553,7 @@ int send_and_recv(struct nl80211_global
+  	err.orig_msg = msg;
+  	err.err_info = err_info;
+  
+@@ -322,7 +296,7 @@ as adding/removing interfaces.
+  	nl_cb_err(cb, NL_CB_CUSTOM, error_handler, &err);
+  	nl_cb_set(cb, NL_CB_FINISH, NL_CB_CUSTOM, finish_handler, &err.err);
+  	if (ack_handler_custom) {
+-@@ -941,6 +959,7 @@ nl80211_get_wiphy_data_ap(struct i802_bs
++@@ -939,6 +957,7 @@ nl80211_get_wiphy_data_ap(struct i802_bs
+  			os_free(w);
+  			return NULL;
+  		}
+@@ -330,7 +304,7 @@ as adding/removing interfaces.
+  		nl_cb_set(w->nl_cb, NL_CB_SEQ_CHECK, NL_CB_CUSTOM,
+  			  no_seq_check, NULL);
+  		nl_cb_set(w->nl_cb, NL_CB_VALID, NL_CB_CUSTOM,
+-@@ -1355,7 +1374,7 @@ static void wpa_driver_nl80211_event_rtm
++@@ -1353,7 +1372,7 @@ static void wpa_driver_nl80211_event_rtm
+  		}
+  		wpa_printf(MSG_DEBUG, "nl80211: Interface down (%s/%s)",
+  			   namebuf, ifname);
+@@ -339,7 +313,7 @@ as adding/removing interfaces.
+  			wpa_printf(MSG_DEBUG,
+  				   "nl80211: Not the main interface (%s) - do not indicate interface down",
+  				   drv->first_bss->ifname);
+-@@ -1391,7 +1410,7 @@ static void wpa_driver_nl80211_event_rtm
++@@ -1389,7 +1408,7 @@ static void wpa_driver_nl80211_event_rtm
+  		}
+  		wpa_printf(MSG_DEBUG, "nl80211: Interface up (%s/%s)",
+  			   namebuf, ifname);
+@@ -348,7 +322,7 @@ as adding/removing interfaces.
+  			wpa_printf(MSG_DEBUG,
+  				   "nl80211: Not the main interface (%s) - do not indicate interface up",
+  				   drv->first_bss->ifname);
+-@@ -2037,6 +2056,7 @@ static int wpa_driver_nl80211_init_nl_gl
++@@ -2035,6 +2054,7 @@ static int wpa_driver_nl80211_init_nl_gl
+  	genl_family_put(family);
+  	nl_cache_free(cache);
+  
+@@ -356,7 +330,7 @@ as adding/removing interfaces.
+  	nl_cb_set(global->nl_cb, NL_CB_SEQ_CHECK, NL_CB_CUSTOM,
+  		  no_seq_check, NULL);
+  	nl_cb_set(global->nl_cb, NL_CB_VALID, NL_CB_CUSTOM,
+-@@ -2207,6 +2227,7 @@ static int nl80211_init_bss(struct i802_
++@@ -2205,6 +2225,7 @@ static int nl80211_init_bss(struct i802_
+  	if (!bss->nl_cb)
+  		return -1;
+  
+@@ -364,7 +338,7 @@ as adding/removing interfaces.
+  	nl_cb_set(bss->nl_cb, NL_CB_SEQ_CHECK, NL_CB_CUSTOM,
+  		  no_seq_check, NULL);
+  	nl_cb_set(bss->nl_cb, NL_CB_VALID, NL_CB_CUSTOM,
+-@@ -8704,6 +8725,7 @@ static void *i802_init(struct hostapd_da
++@@ -8554,6 +8575,7 @@ static void *i802_init(struct hostapd_da
+  	char master_ifname[IFNAMSIZ];
+  	int ifindex, br_ifindex = 0;
+  	int br_added = 0;
+@@ -372,7 +346,7 @@ as adding/removing interfaces.
+  
+  	bss = wpa_driver_nl80211_drv_init(hapd, params->ifname,
+  					  params->global_priv, 1,
+-@@ -8763,21 +8785,17 @@ static void *i802_init(struct hostapd_da
++@@ -8613,21 +8635,17 @@ static void *i802_init(struct hostapd_da
+  	    (params->num_bridge == 0 || !params->bridge[0]))
+  		add_ifidx(drv, br_ifindex, drv->ifindex);
+  
+@@ -404,7 +378,7 @@ as adding/removing interfaces.
+  	}
+  
+  	if (drv->capa.flags2 & WPA_DRIVER_FLAGS2_CONTROL_PORT_RX) {
+-@@ -9146,6 +9164,50 @@ static int wpa_driver_nl80211_if_remove(
++@@ -8992,6 +9010,50 @@ static int wpa_driver_nl80211_if_remove(
+  	return 0;
+  }
+  
+@@ -455,8 +429,8 @@ as adding/removing interfaces.
+  
+  static int cookie_handler(struct nl_msg *msg, void *arg)
+  {
+-@@ -10962,6 +11024,37 @@ static bool nl80211_is_drv_shared(void *
+- #endif /* CONFIG_IEEE80211BE */
++@@ -10688,6 +10750,37 @@ static int driver_nl80211_if_remove(void
++ }
+  
+  
+ +static int driver_nl80211_if_rename(void *priv, enum wpa_driver_if_type type,
+@@ -493,7 +467,7 @@ as adding/removing interfaces.
+  static int driver_nl80211_send_mlme(void *priv, const u8 *data,
+  				    size_t data_len, int noack,
+  				    unsigned int freq,
+-@@ -14510,6 +14603,8 @@ const struct wpa_driver_ops wpa_driver_n
++@@ -13881,6 +13974,8 @@ const struct wpa_driver_ops wpa_driver_n
+  	.set_acl = wpa_driver_nl80211_set_acl,
+  	.if_add = wpa_driver_nl80211_if_add,
+  	.if_remove = driver_nl80211_if_remove,
+@@ -504,7 +478,7 @@ as adding/removing interfaces.
+  	.sta_add = wpa_driver_nl80211_sta_add,
+ --- a/src/drivers/driver_nl80211_event.c
+ +++ b/src/drivers/driver_nl80211_event.c
+-@@ -1197,6 +1197,7 @@ static void mlme_event_ch_switch(struct
++@@ -1196,6 +1196,7 @@ static void mlme_event_ch_switch(struct
+  				 struct nlattr *bw, struct nlattr *cf1,
+  				 struct nlattr *cf2,
+  				 struct nlattr *punct_bitmap,
+@@ -512,16 +486,16 @@ as adding/removing interfaces.
+  				 int finished)
+  {
+  	struct i802_bss *bss;
+-@@ -1260,6 +1261,8 @@ static void mlme_event_ch_switch(struct
++@@ -1259,6 +1260,8 @@ static void mlme_event_ch_switch(struct
+  		data.ch_switch.cf1 = nla_get_u32(cf1);
+  	if (cf2)
+  		data.ch_switch.cf2 = nla_get_u32(cf2);
+ +	if (count)
+ +		data.ch_switch.count = nla_get_u32(count);
+  
+- 	if (link) {
+- 		data.ch_switch.link_id = nla_get_u8(link);
+-@@ -4054,6 +4057,7 @@ static void do_process_drv_event(struct
++ 	if (finished)
++ 		bss->flink->freq = data.ch_switch.freq;
++@@ -3961,6 +3964,7 @@ static void do_process_drv_event(struct
+  				     tb[NL80211_ATTR_CENTER_FREQ1],
+  				     tb[NL80211_ATTR_CENTER_FREQ2],
+  				     tb[NL80211_ATTR_PUNCT_BITMAP],
+@@ -529,7 +503,7 @@ as adding/removing interfaces.
+  				     0);
+  		break;
+  	case NL80211_CMD_CH_SWITCH_NOTIFY:
+-@@ -4066,6 +4070,7 @@ static void do_process_drv_event(struct
++@@ -3973,6 +3977,7 @@ static void do_process_drv_event(struct
+  				     tb[NL80211_ATTR_CENTER_FREQ1],
+  				     tb[NL80211_ATTR_CENTER_FREQ2],
+  				     tb[NL80211_ATTR_PUNCT_BITMAP],
+@@ -588,7 +562,7 @@ as adding/removing interfaces.
+  extern int wpa_debug_timestamp;
+ --- a/wpa_supplicant/Makefile
+ +++ b/wpa_supplicant/Makefile
+-@@ -194,8 +194,20 @@ endif
++@@ -192,8 +192,20 @@ endif
+  ifdef CONFIG_UBUS
+  CFLAGS += -DUBUS_SUPPORT
+  OBJS += ubus.o
+@@ -610,7 +584,7 @@ as adding/removing interfaces.
+  endif
+  
+  ifdef CONFIG_CODE_COVERAGE
+-@@ -1053,6 +1065,9 @@ OBJS += ../src/ap/ctrl_iface_ap.o
++@@ -1052,6 +1064,9 @@ OBJS += ../src/ap/ctrl_iface_ap.o
+  ifdef CONFIG_UBUS
+  OBJS += ../src/ap/ubus.o
+  endif
+@@ -622,7 +596,7 @@ as adding/removing interfaces.
+  CFLAGS += -DEAP_SERVER -DEAP_SERVER_IDENTITY
+ --- a/wpa_supplicant/events.c
+ +++ b/wpa_supplicant/events.c
+-@@ -6167,6 +6167,7 @@ void supplicant_event(void *ctx, enum wp
++@@ -5949,6 +5949,7 @@ void supplicant_event(void *ctx, enum wp
+  		event_to_string(event), event);
+  #endif /* CONFIG_NO_STDOUT_DEBUG */
+  
+@@ -632,7 +606,7 @@ as adding/removing interfaces.
+  #ifdef CONFIG_FST
+ --- a/wpa_supplicant/wpa_supplicant.c
+ +++ b/wpa_supplicant/wpa_supplicant.c
+-@@ -1151,6 +1151,7 @@ void wpa_supplicant_set_state(struct wpa
++@@ -1060,6 +1060,7 @@ void wpa_supplicant_set_state(struct wpa
+  		sme_sched_obss_scan(wpa_s, 0);
+  	}
+  	wpa_s->wpa_state = state;
+@@ -640,7 +614,7 @@ as adding/removing interfaces.
+  
+  #ifdef CONFIG_BGSCAN
+  	if (state == WPA_COMPLETED && wpa_s->current_ssid != wpa_s->bgscan_ssid)
+-@@ -7921,6 +7922,7 @@ struct wpa_supplicant * wpa_supplicant_a
++@@ -7717,6 +7718,7 @@ struct wpa_supplicant * wpa_supplicant_a
+  #endif /* CONFIG_P2P */
+  
+  	wpas_ubus_add_bss(wpa_s);
+@@ -648,7 +622,7 @@ as adding/removing interfaces.
+  
+  	return wpa_s;
+  }
+-@@ -7948,6 +7950,7 @@ int wpa_supplicant_remove_iface(struct w
++@@ -7744,6 +7746,7 @@ int wpa_supplicant_remove_iface(struct w
+  	struct wpa_supplicant *parent = wpa_s->parent;
+  #endif /* CONFIG_MESH */
+  
+@@ -656,7 +630,7 @@ as adding/removing interfaces.
+  	wpas_ubus_free_bss(wpa_s);
+  
+  	/* Remove interface from the global list of interfaces */
+-@@ -8258,6 +8261,7 @@ struct wpa_global * wpa_supplicant_init(
++@@ -8054,6 +8057,7 @@ struct wpa_global * wpa_supplicant_init(
+  
+  	eloop_register_timeout(WPA_SUPPLICANT_CLEANUP_INTERVAL, 0,
+  			       wpas_periodic, global, NULL);
+@@ -664,7 +638,7 @@ as adding/removing interfaces.
+  
+  	return global;
+  }
+-@@ -8296,12 +8300,8 @@ int wpa_supplicant_run(struct wpa_global
++@@ -8092,12 +8096,8 @@ int wpa_supplicant_run(struct wpa_global
+  	eloop_register_signal_terminate(wpa_supplicant_terminate, global);
+  	eloop_register_signal_reconfig(wpa_supplicant_reconfig, global);
+  
+@@ -677,7 +651,7 @@ as adding/removing interfaces.
+  	return 0;
+  }
+  
+-@@ -8334,6 +8334,8 @@ void wpa_supplicant_deinit(struct wpa_gl
++@@ -8130,6 +8130,8 @@ void wpa_supplicant_deinit(struct wpa_gl
+  
+  	wpas_notify_supplicant_deinitialized(global);
+  
+diff --git a/package/network/services/hostapd/patches/701-reload_config_inline.patch b/package/network/services/hostapd/patches/701-reload_config_inline.patch
+index 24d3aa86d057..fa6661f2e75a 100644
+--- a/package/network/services/hostapd/patches/701-reload_config_inline.patch
++++ b/package/network/services/hostapd/patches/701-reload_config_inline.patch
+@@ -8,7 +8,7 @@ as adding/removing interfaces.
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -5207,7 +5207,14 @@ struct hostapd_config * hostapd_config_r
++@@ -5065,7 +5065,12 @@ struct hostapd_config * hostapd_config_r
+  	int errors = 0;
+  	size_t i;
+  
+diff --git a/package/network/services/hostapd/patches/710-vlan_no_bridge.patch b/package/network/services/hostapd/patches/710-vlan_no_bridge.patch
+index d4c6b1445647..d3f797ed35ab 100644
+--- a/package/network/services/hostapd/patches/710-vlan_no_bridge.patch
++++ b/package/network/services/hostapd/patches/710-vlan_no_bridge.patch
+@@ -8,7 +8,7 @@ was provided by the config
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -3646,6 +3646,8 @@ static int hostapd_config_fill(struct ho
++@@ -3559,6 +3559,8 @@ static int hostapd_config_fill(struct ho
+  #ifndef CONFIG_NO_VLAN
+  	} else if (os_strcmp(buf, "dynamic_vlan") == 0) {
+  		bss->ssid.dynamic_vlan = atoi(pos);
+diff --git a/package/network/services/hostapd/patches/711-wds_bridge_force.patch b/package/network/services/hostapd/patches/711-wds_bridge_force.patch
+index 56750352f377..dbd75658ae4a 100644
+--- a/package/network/services/hostapd/patches/711-wds_bridge_force.patch
++++ b/package/network/services/hostapd/patches/711-wds_bridge_force.patch
+@@ -11,7 +11,7 @@ instead rely entirely on netifd handling this properly
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -2472,6 +2472,8 @@ static int hostapd_config_fill(struct ho
++@@ -2447,6 +2447,8 @@ static int hostapd_config_fill(struct ho
+  			   sizeof(conf->bss[0]->iface));
+  	} else if (os_strcmp(buf, "bridge") == 0) {
+  		os_strlcpy(bss->bridge, pos, sizeof(bss->bridge));
+@@ -22,7 +22,7 @@ instead rely entirely on netifd handling this properly
+  	} else if (os_strcmp(buf, "vlan_bridge") == 0) {
+ --- a/src/ap/ap_drv_ops.c
+ +++ b/src/ap/ap_drv_ops.c
+-@@ -390,8 +390,6 @@ int hostapd_set_wds_sta(struct hostapd_d
++@@ -387,8 +387,6 @@ int hostapd_set_wds_sta(struct hostapd_d
+  		return -1;
+  	if (hapd->conf->wds_bridge[0])
+  		bridge = hapd->conf->wds_bridge;
+diff --git a/package/network/services/hostapd/patches/720-iface_max_num_sta.patch b/package/network/services/hostapd/patches/720-iface_max_num_sta.patch
+index e9d35de6be4d..fb00313f3d91 100644
+--- a/package/network/services/hostapd/patches/720-iface_max_num_sta.patch
++++ b/package/network/services/hostapd/patches/720-iface_max_num_sta.patch
+@@ -8,7 +8,7 @@ full device, e.g. in order to deal with hardware/driver limitations
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -3090,6 +3090,14 @@ static int hostapd_config_fill(struct ho
++@@ -3041,6 +3041,14 @@ static int hostapd_config_fill(struct ho
+  				   line, bss->max_num_sta, MAX_STA_COUNT);
+  			return 1;
+  		}
+@@ -25,7 +25,7 @@ full device, e.g. in order to deal with hardware/driver limitations
+  	} else if (os_strcmp(buf, "extended_key_id") == 0) {
+ --- a/src/ap/ap_config.h
+ +++ b/src/ap/ap_config.h
+-@@ -1086,6 +1086,8 @@ struct hostapd_config {
++@@ -1057,6 +1057,8 @@ struct hostapd_config {
+  	unsigned int track_sta_max_num;
+  	unsigned int track_sta_max_age;
+  
+@@ -36,7 +36,7 @@ full device, e.g. in order to deal with hardware/driver limitations
+  			  * ' ' (ascii 32): all environments
+ --- a/src/ap/beacon.c
+ +++ b/src/ap/beacon.c
+-@@ -1634,7 +1634,7 @@ void handle_probe_req(struct hostapd_dat
++@@ -1567,7 +1567,7 @@ void handle_probe_req(struct hostapd_dat
+  	if (hapd->conf->no_probe_resp_if_max_sta &&
+  	    is_multicast_ether_addr(mgmt->da) &&
+  	    is_multicast_ether_addr(mgmt->bssid) &&
+@@ -79,9 +79,9 @@ full device, e.g. in order to deal with hardware/driver limitations
+  {
+ --- a/src/ap/hostapd.h
+ +++ b/src/ap/hostapd.h
+-@@ -826,6 +826,7 @@ void hostapd_periodic_iface(struct hosta
++@@ -754,6 +754,7 @@ void hostapd_cleanup_cs_params(struct ho
++ void hostapd_periodic_iface(struct hostapd_iface *iface);
+  int hostapd_owe_trans_get_info(struct hostapd_data *hapd);
+- void hostapd_owe_update_trans(struct hostapd_iface *iface);;
+  void hostapd_ocv_check_csa_sa_query(void *eloop_ctx, void *timeout_ctx);
+ +int hostapd_check_max_sta(struct hostapd_data *hapd);
+  
+diff --git a/package/network/services/hostapd/patches/730-ft_iface.patch b/package/network/services/hostapd/patches/730-ft_iface.patch
+index f021f1f99ba4..2f47f17d9695 100644
+--- a/package/network/services/hostapd/patches/730-ft_iface.patch
++++ b/package/network/services/hostapd/patches/730-ft_iface.patch
+@@ -8,7 +8,7 @@ a VLAN interface on top of the bridge, instead of using the bridge directly
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -3287,6 +3287,8 @@ static int hostapd_config_fill(struct ho
++@@ -3200,6 +3200,8 @@ static int hostapd_config_fill(struct ho
+  		wpa_printf(MSG_INFO,
+  			   "Line %d: Obsolete peerkey parameter ignored", line);
+  #ifdef CONFIG_IEEE80211R_AP
+@@ -29,7 +29,7 @@ a VLAN interface on top of the bridge, instead of using the bridge directly
+  	int bridge_hairpin; /* hairpin_mode on bridge members */
+ --- a/src/ap/wpa_auth_glue.c
+ +++ b/src/ap/wpa_auth_glue.c
+-@@ -1825,8 +1825,12 @@ int hostapd_setup_wpa(struct hostapd_dat
++@@ -1777,8 +1777,12 @@ int hostapd_setup_wpa(struct hostapd_dat
+  	    wpa_key_mgmt_ft(hapd->conf->wpa_key_mgmt)) {
+  		const char *ft_iface;
+  
+diff --git a/package/network/services/hostapd/patches/740-snoop_iface.patch b/package/network/services/hostapd/patches/740-snoop_iface.patch
+index 3c59865f8472..f4b3ac33b103 100644
+--- a/package/network/services/hostapd/patches/740-snoop_iface.patch
++++ b/package/network/services/hostapd/patches/740-snoop_iface.patch
+@@ -8,7 +8,7 @@ untagged DHCP packets
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -2476,6 +2476,8 @@ static int hostapd_config_fill(struct ho
++@@ -2451,6 +2451,8 @@ static int hostapd_config_fill(struct ho
+  			os_strlcpy(bss->wds_bridge, pos, sizeof(bss->wds_bridge));
+  	} else if (os_strcmp(buf, "bridge_hairpin") == 0) {
+  		bss->bridge_hairpin = atoi(pos);
+@@ -29,7 +29,7 @@ untagged DHCP packets
+  	int bridge_hairpin; /* hairpin_mode on bridge members */
+ --- a/src/ap/ap_drv_ops.h
+ +++ b/src/ap/ap_drv_ops.h
+-@@ -376,12 +376,12 @@ static inline int hostapd_drv_br_port_se
++@@ -366,12 +366,12 @@ static inline int hostapd_drv_br_port_se
+  
+  static inline int hostapd_drv_br_set_net_param(struct hostapd_data *hapd,
+  					       enum drv_br_net_param param,
+@@ -112,7 +112,7 @@ untagged DHCP packets
+  	hapd->x_snoop_initialized = false;
+ --- a/src/drivers/driver.h
+ +++ b/src/drivers/driver.h
+-@@ -4350,7 +4350,7 @@ struct wpa_driver_ops {
++@@ -4278,7 +4278,7 @@ struct wpa_driver_ops {
+  	 * Returns: 0 on success, negative (<0) on failure
+  	 */
+  	int (*br_set_net_param)(void *priv, enum drv_br_net_param param,
+@@ -123,7 +123,7 @@ untagged DHCP packets
+  	 * get_wowlan - Get wake-on-wireless status
+ --- a/src/drivers/driver_nl80211.c
+ +++ b/src/drivers/driver_nl80211.c
+-@@ -12662,7 +12662,7 @@ static const char * drv_br_net_param_str
++@@ -12376,7 +12376,7 @@ static const char * drv_br_net_param_str
+  
+  
+  static int wpa_driver_br_set_net_param(void *priv, enum drv_br_net_param param,
+@@ -132,7 +132,7 @@ untagged DHCP packets
+  {
+  	struct i802_bss *bss = priv;
+  	char path[128];
+-@@ -12688,8 +12688,11 @@ static int wpa_driver_br_set_net_param(v
++@@ -12402,8 +12402,11 @@ static int wpa_driver_br_set_net_param(v
+  			return -EINVAL;
+  	}
+  
+diff --git a/package/network/services/hostapd/patches/760-dynamic_own_ip.patch b/package/network/services/hostapd/patches/760-dynamic_own_ip.patch
+index 5f13b861d319..c4b14d41b009 100644
+--- a/package/network/services/hostapd/patches/760-dynamic_own_ip.patch
++++ b/package/network/services/hostapd/patches/760-dynamic_own_ip.patch
+@@ -7,7 +7,7 @@ Some servers use the NAS-IP-Address attribute as a destination address
+ 
+ --- a/hostapd/config_file.c
+ +++ b/hostapd/config_file.c
+-@@ -2865,6 +2865,8 @@ static int hostapd_config_fill(struct ho
++@@ -2819,6 +2819,8 @@ static int hostapd_config_fill(struct ho
+  	} else if (os_strcmp(buf, "iapp_interface") == 0) {
+  		wpa_printf(MSG_INFO, "DEPRECATED: iapp_interface not used");
+  #endif /* CONFIG_IAPP */
+@@ -25,10 +25,10 @@ Some servers use the NAS-IP-Address attribute as a destination address
+ +	int dynamic_own_ip_addr;
+  	char *nas_identifier;
+  	struct hostapd_radius_servers *radius;
+- 	int radius_require_message_authenticator;
++ 	int acct_interim_interval;
+ --- a/src/ap/ieee802_1x.c
+ +++ b/src/ap/ieee802_1x.c
+-@@ -600,6 +600,10 @@ int add_common_radius_attr(struct hostap
++@@ -601,6 +601,10 @@ int add_common_radius_attr(struct hostap
+  	struct hostapd_radius_attr *attr;
+  	int len;
+  
+diff --git a/package/network/services/hostapd/patches/762-AP-don-t-ignore-probe-requests-with-invalid-DSSS-par.patch b/package/network/services/hostapd/patches/762-AP-don-t-ignore-probe-requests-with-invalid-DSSS-par.patch
+index 7beb87118f83..3cb1abeb583f 100644
+--- a/package/network/services/hostapd/patches/762-AP-don-t-ignore-probe-requests-with-invalid-DSSS-par.patch
++++ b/package/network/services/hostapd/patches/762-AP-don-t-ignore-probe-requests-with-invalid-DSSS-par.patch
+@@ -26,9 +26,11 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+  src/ap/beacon.c | 2 +-
+  1 file changed, 1 insertion(+), 1 deletion(-)
+ 
++diff --git a/src/ap/beacon.c b/src/ap/beacon.c
++index 8cd1c4170..bb9329085 100644
+ --- a/src/ap/beacon.c
+ +++ b/src/ap/beacon.c
+-@@ -1477,7 +1477,7 @@ void handle_probe_req(struct hostapd_dat
++@@ -905,7 +905,7 @@ void handle_probe_req(struct hostapd_data *hapd,
+  	 * is less likely to see them (Probe Request frame sent on a
+  	 * neighboring, but partially overlapping, channel).
+  	 */
+@@ -37,3 +39,6 @@ Signed-off-by: David Bauer <mail@david-bauer.net>
+  	    hapd->iface->current_mode &&
+  	    (hapd->iface->current_mode->mode == HOSTAPD_MODE_IEEE80211G ||
+  	     hapd->iface->current_mode->mode == HOSTAPD_MODE_IEEE80211B) &&
++-- 
++2.43.0
++
+diff --git a/package/network/services/hostapd/patches/770-radius_server.patch b/package/network/services/hostapd/patches/770-radius_server.patch
+index c110a85e2e73..73b2c8643ba2 100644
+--- a/package/network/services/hostapd/patches/770-radius_server.patch
++++ b/package/network/services/hostapd/patches/770-radius_server.patch
+@@ -29,7 +29,7 @@ handle reload.
+  
+  #ifndef CONFIG_NO_HOSTAPD_LOGGER
+  static void hostapd_logger_cb(void *ctx, const u8 *addr, unsigned int module,
+-@@ -793,6 +794,11 @@ int main(int argc, char *argv[])
++@@ -778,6 +779,11 @@ int main(int argc, char *argv[])
+  	if (os_program_init())
+  		return -1;
+  
+@@ -119,7 +119,7 @@ handle reload.
+  	sess->macacl = tmp->macacl;
+  	eap_user_free(tmp);
+  
+-@@ -1123,11 +1160,10 @@ radius_server_encapsulate_eap(struct rad
++@@ -1118,11 +1155,10 @@ radius_server_encapsulate_eap(struct rad
+  	}
+  
+  	if (code == RADIUS_CODE_ACCESS_ACCEPT) {
+@@ -135,7 +135,7 @@ handle reload.
+  				wpa_printf(MSG_ERROR, "Could not add RADIUS attribute");
+  				radius_msg_free(msg);
+  				return NULL;
+-@@ -1221,11 +1257,10 @@ radius_server_macacl(struct radius_serve
++@@ -1211,11 +1247,10 @@ radius_server_macacl(struct radius_serve
+  	}
+  
+  	if (code == RADIUS_CODE_ACCESS_ACCEPT) {
+@@ -151,7 +151,7 @@ handle reload.
+  				wpa_printf(MSG_ERROR, "Could not add RADIUS attribute");
+  				radius_msg_free(msg);
+  				return NULL;
+-@@ -2527,7 +2562,7 @@ static int radius_server_get_eap_user(vo
++@@ -2512,7 +2547,7 @@ static int radius_server_get_eap_user(vo
+  	ret = data->get_eap_user(data->conf_ctx, identity, identity_len,
+  				 phase2, user);
+  	if (ret == 0 && user) {
+diff --git a/package/network/services/hostapd/src/src/ap/ubus.c b/package/network/services/hostapd/src/src/ap/ubus.c
+index 225672075565..9258ac3ea9bf 100644
+--- a/package/network/services/hostapd/src/src/ap/ubus.c
++++ b/package/network/services/hostapd/src/src/ap/ubus.c
+@@ -2010,21 +2010,6 @@ int hostapd_ubus_notify_bss_transition_query(
+ #endif
+ }
+ 
+-#ifdef CONFIG_APUP
+-void hostapd_ubus_notify_apup_newpeer(
+-	struct hostapd_data *hapd, const u8 *addr, const char *ifname)
+-{
+-	if (!hapd->ubus.obj.has_subscribers)
+-		return;
+-
+-	blob_buf_init(&b, 0);
+-	blobmsg_add_macaddr(&b, "address", addr);
+-	blobmsg_add_string(&b, "ifname", ifname);
+-
+-	ubus_notify(ctx, &hapd->ubus.obj, "apup-newpeer", b.head, -1);
+-}
+-#endif // def CONFIG_APUP
+-
+ void hostapd_ubus_notify_csa(struct hostapd_data *hapd, int freq)
+ {
+ 	if (!hapd->ubus.obj.has_subscribers)
+diff --git a/package/network/services/hostapd/src/src/ap/ubus.h b/package/network/services/hostapd/src/src/ap/ubus.h
+index 055a18c092fa..4eba6e0cab30 100644
+--- a/package/network/services/hostapd/src/src/ap/ubus.h
++++ b/package/network/services/hostapd/src/src/ap/ubus.h
+@@ -8,6 +8,8 @@
+ #ifndef __HOSTAPD_UBUS_H
+ #define __HOSTAPD_UBUS_H
+ 
++#include "sta_info.h"
++
+ enum hostapd_ubus_event_type {
+ 	HOSTAPD_UBUS_PROBE_REQ,
+ 	HOSTAPD_UBUS_AUTH_REQ,
+@@ -70,11 +72,6 @@ void hostapd_ubus_notify_authorized(struct hostapd_data *hapd, struct sta_info *
+ 				    const char *auth_alg);
+ void hostapd_ubus_notify_csa(struct hostapd_data *hapd, int freq);
+ 
+-#ifdef CONFIG_APUP
+-void hostapd_ubus_notify_apup_newpeer(
+-	struct hostapd_data *hapd, const u8 *addr, const char *ifname);
+-#endif // def CONFIG_APUP
+-
+ #else
+ 
+ struct hostapd_ubus_bss {};
+diff --git a/package/network/services/hostapd/src/src/ap/ucode.c b/package/network/services/hostapd/src/src/ap/ucode.c
+index 3b1f052abcc1..31279f4c9c0c 100644
+--- a/package/network/services/hostapd/src/src/ap/ucode.c
++++ b/package/network/services/hostapd/src/src/ap/ucode.c
+@@ -3,7 +3,7 @@
+ #include "utils/includes.h"
+ #include "utils/common.h"
+ #include "utils/ucode.h"
+-#include "sta_info.h"
++#include "hostapd.h"
+ #include "beacon.h"
+ #include "hw_features.h"
+ #include "ap_drv_ops.h"
+@@ -265,7 +265,6 @@ uc_hostapd_bss_set_config(uc_vm_t *vm, size_t nargs)
+ 	hostapd_setup_bss(hapd, hapd == iface->bss[0], true);
+ 	hostapd_neighbor_set_own_report(hapd);
+ 	hostapd_ucode_update_interfaces();
+-	hostapd_owe_update_trans(iface);
+ 
+ done:
+ 	ret = 0;
+@@ -391,7 +390,6 @@ uc_hostapd_iface_add_bss(uc_vm_t *vm, size_t nargs)
+ 	ret = hostapd_ucode_bss_get_uval(hapd);
+ 	hostapd_neighbor_set_own_report(hapd);
+ 	hostapd_ucode_update_interfaces();
+-	hostapd_owe_update_trans(iface);
+ 	goto out;
+ 
+ deinit_ctrl:
+@@ -544,12 +542,10 @@ uc_hostapd_iface_start(uc_vm_t *vm, size_t nargs)
+ 		return NULL;
+ 
+ #define UPDATE_VAL(field, name)							\
+-	do {									\
+-		intval = ucv_int64_get(ucv_object_get(info, name, NULL));	\
+-		if (!errno && intval != conf->field) {				\
+-			conf->field = intval;					\
+-			changed = true;						\
+-		}								\
++        if ((intval = ucv_int64_get(ucv_object_get(info, name, NULL))) &&       \
++                !errno && intval != conf->field) do {                           \
++                conf->field = intval;                                           \
++                changed = true;   	
+ 	} while(0)
+ 
+ 	conf = iface->conf;
+@@ -622,7 +618,6 @@ out:
+ 
+ 		ieee802_11_set_beacon(hapd);
+ 	}
+-	hostapd_owe_update_trans(iface);
+ 
+ 	return ucv_boolean_new(true);
+ }
+@@ -714,7 +709,6 @@ uc_hostapd_bss_rename(uc_vm_t *vm, size_t nargs)
+ 	hostapd_ubus_add_bss(hapd);
+ 
+ 	hostapd_ucode_update_interfaces();
+-	hostapd_owe_update_trans(hapd->iface);
+ out:
+ 	if (interfaces->ctrl_iface_init)
+ 		interfaces->ctrl_iface_init(hapd);
+@@ -889,35 +883,30 @@ void hostapd_ucode_free_iface(struct hostapd_iface *iface)
+ 	ucv_put(wpa_ucode_registry_remove(iface_registry, iface->ucode.idx));
+ }
+ 
+-void hostapd_ucode_bss_cb(struct hostapd_data *hapd, const char *type)
++void hostapd_ucode_add_bss(struct hostapd_data *hapd)
+ {
+ 	uc_value_t *val;
+ 
+-	if (wpa_ucode_call_prepare(type))
++	if (wpa_ucode_call_prepare(bss_add))
+ 		return;
+ 
+ 	val = hostapd_ucode_bss_get_uval(hapd);
+-	uc_value_push(ucv_string_new(hapd->iface->phy));
+ 	uc_value_push(ucv_string_new(hapd->conf->iface));
+ 	uc_value_push(ucv_get(val));
+-	ucv_put(wpa_ucode_call(3));
++	ucv_put(wpa_ucode_call(2));
+ 	ucv_put(val);
+ 	ucv_gc(vm);
+ }
+ 
+-void hostapd_ucode_free_bss(struct hostapd_data *hapd)
++void hostapd_ucode_reload_bss(struct hostapd_data *hapd)
+ {
+ 	uc_value_t *val;
+ 
+-	val = wpa_ucode_registry_remove(bss_registry, hapd->ucode.idx);
+-	if (!val)
+-		return;
+-
+-	hapd->ucode.idx = 0;
+-	if (wpa_ucode_call_prepare("bss_remove"))
++        if (wpa_ucode_call_prepare("bss_reload"))
+ 		return;
+ 
+-	uc_value_push(ucv_string_new(hapd->conf->iface));
++        val = hostapd_ucode_bss_get_uval(hapd);
++        uc_value_push(ucv_get(ucv_string_new(hapd->conf->iface)));
+ 	uc_value_push(ucv_get(val));
+ 	ucv_put(wpa_ucode_call(2));
+ 
+@@ -925,20 +914,21 @@ void hostapd_ucode_free_bss(struct hostapd_data *hapd)
+ 	ucv_gc(vm);
+ }
+ 
+-#ifdef CONFIG_APUP
+-void hostapd_ucode_apup_newpeer(struct hostapd_data *hapd, const char *ifname)
++void hostapd_ucode_free_bss(struct hostapd_data *hapd)	
+ {
+ 	uc_value_t *val;
+ 
+-	if (wpa_ucode_call_prepare("apup_newpeer"))
++        val = wpa_ucode_registry_remove(bss_registry, hapd->ucode.idx);
++        if (!val)
+ 		return;
+ 
+-	val = hostapd_ucode_bss_get_uval(hapd);
+-	uc_value_push(ucv_string_new(hapd->conf->iface)); // BSS ifname
++        hapd->ucode.idx = 0;
++        if (wpa_ucode_call_prepare("bss_remove"))
++                return;
++
++        uc_value_push(ucv_string_new(hapd->conf->iface));
+ 	uc_value_push(ucv_get(val));
+-	uc_value_push(ucv_string_new(ifname)); // APuP peer ifname
+ 	ucv_put(wpa_ucode_call(2));
+ 	ucv_put(val);
+ 	ucv_gc(vm);
+ }
+-#endif // def CONFIG_APUP
+diff --git a/package/network/services/hostapd/src/src/ap/ucode.h b/package/network/services/hostapd/src/src/ap/ucode.h
+index d0b00e59652a..348004fbe654 100644
+--- a/package/network/services/hostapd/src/src/ap/ucode.h
++++ b/package/network/services/hostapd/src/src/ap/ucode.h
+@@ -23,14 +23,11 @@ int hostapd_ucode_init(struct hapd_interfaces *ifaces);
+ 
+ void hostapd_ucode_free(void);
+ void hostapd_ucode_free_iface(struct hostapd_iface *iface);
++void hostapd_ucode_add_bss(struct hostapd_data *hapd);
+ void hostapd_ucode_free_bss(struct hostapd_data *hapd);
+-void hostapd_ucode_bss_cb(struct hostapd_data *hapd, const char *type);
+ int hostapd_ucode_sta_auth(struct hostapd_data *hapd, struct sta_info *sta);
+ void hostapd_ucode_sta_connected(struct hostapd_data *hapd, struct sta_info *sta);
+-
+-#ifdef CONFIG_APUP
+-void hostapd_ucode_apup_newpeer(struct hostapd_data *hapd, const char *ifname);
+-#endif // def CONFIG_APUP
++void hostapd_ucode_reload_bss(struct hostapd_data *hapd);
+ 
+ #else
+ 
+@@ -44,9 +41,6 @@ static inline void hostapd_ucode_free(void)
+ static inline void hostapd_ucode_free_iface(struct hostapd_iface *iface)
+ {
+ }
+-static inline void hostapd_ucode_bss_cb(struct hostapd_data *hapd, const char *type)
+-{
+-}
+ static inline int hostapd_ucode_sta_auth(struct hostapd_data *hapd, struct sta_info *sta)
+ {
+ 	return 0;
+@@ -54,25 +48,16 @@ static inline int hostapd_ucode_sta_auth(struct hostapd_data *hapd, struct sta_i
+ static inline void hostapd_ucode_sta_connected(struct hostapd_data *hapd, struct sta_info *sta)
+ {
+ }
+-static inline void hostapd_ucode_free_bss(struct hostapd_data *hapd)
+-{
+-}
+-
+-#endif
+-
+-static inline void hostapd_ucode_create_bss(struct hostapd_data *hapd)
++static inline void hostapd_ucode_reload_bss(struct hostapd_data *hapd)
+ {
+-	hostapd_ucode_bss_cb(hapd, "bss_create");
+ }
+-
+ static inline void hostapd_ucode_add_bss(struct hostapd_data *hapd)
+ {
+-	hostapd_ucode_bss_cb(hapd, "bss_add");
+ }
+-
+-static inline void hostapd_ucode_reload_bss(struct hostapd_data *hapd)
++static inline void hostapd_ucode_free_bss(struct hostapd_data *hapd)
+ {
+-	hostapd_ucode_bss_cb(hapd, "bss_reload");
+ }
+ 
+ #endif
++
++#endif

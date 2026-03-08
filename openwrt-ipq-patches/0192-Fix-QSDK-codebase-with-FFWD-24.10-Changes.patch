@@ -1,0 +1,1108 @@
+From fe7bab7486563a77e805b74d666281d1409e1d11 Mon Sep 17 00:00:00 2001
+From: Naveen Raj Ranganathan <naver@qti.qualcomm.com>
+Date: Mon, 18 Aug 2025 17:32:15 +0530
+Subject: [PATCH] Fix-QSDK-codebase-with-FFWD-24.10-Changes
+
+Signed-off-by: Naveen Raj Ranganathan <naver@qti.qualcomm.com>
+---
+ feeds.conf                                    |   2 +-
+ include/kernel-build.mk                       |  13 +-
+ include/package.mk                            |  13 +-
+ package/Makefile                              |   8 +-
+ ...allocation-to-resolve-SWIOTLB-issues.patch |  91 ---
+ ...oherent-for-rx-tid-buffer-allocation.patch | 255 -------
+ ...ear-the-keys-properly-when-DISABLE_K.patch |  48 --
+ ...und-bug-with-some-inconsistent-BSSes.patch |  49 --
+ ...-in-driver-tables-with-country-codes.patch |  60 --
+ ...mfmac-adds-support-for-BCM43341-wifi.patch |  29 -
+ ...fer-a-ccode-from-OTP-over-nvram-file.patch | 130 ----
+ ...ac-Increase-power-saving-delay-to-2s.patch |  24 -
+ ...upport-DS1-exit-firmware-re-download.patch | 721 ------------------
+ ...eroperating-DPP-and-other-encryption.patch | 129 ----
+ ...c-Include-modinfo-for-43456-CLM-blob.patch |  26 -
+ ...mfmac-disable-dump_survey-on-bcm2835.patch |  38 -
+ ...-genlmsg_multicast_allns-upstream-ba.patch | 121 ---
+ ...-not-offer-a-mesh-path-if-forwarding.patch |  56 --
+ .../wifi-scripts/files/lib/netifd/hostapd.sh  |  10 +-
+ package/network/services/hostapd/Makefile     |  20 +-
+ .../network/services/hostapd/files/hostapd.uc |  44 +-
+ .../services/hostapd/src/src/ap/ucode.c       |  34 +-
+ 22 files changed, 50 insertions(+), 1871 deletions(-)
+ delete mode 100644 package/kernel/mac80211/patches/ath11k/001-wifi-ath11k-Fix-DMA-buffer-allocation-to-resolve-SWIOTLB-issues.patch
+ delete mode 100644 package/kernel/mac80211/patches/ath11k/002-wifi-ath11k-use-dma-alloc-noncoherent-for-rx-tid-buffer-allocation.patch
+ delete mode 100644 package/kernel/mac80211/patches/ath11k/940-ath11k-Revert-clear-the-keys-properly-when-DISABLE_K.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/860-brcmfmac-workaround-bug-with-some-inconsistent-BSSes.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/861-brcmfmac-add-in-driver-tables-with-country-codes.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/870-01-rpi-6.12-brcmfmac-adds-support-for-BCM43341-wifi.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/870-02-rpi-6.12-brcmfmac-Prefer-a-ccode-from-OTP-over-nvram-file.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/870-03-rpi-6.12-brcmfmac-Increase-power-saving-delay-to-2s.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/870-04-rpi-6.12-brcmfmac-non-upstream-support-DS1-exit-firmware-re-download.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/870-05-rpi-6.12-brcmfmac-Fix-interoperating-DPP-and-other-encryption.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/870-06-rpi-6.12-brcmfmac-Include-modinfo-for-43456-CLM-blob.patch
+ delete mode 100644 package/kernel/mac80211/patches/brcm/871-brcmfmac-disable-dump_survey-on-bcm2835.patch
+ delete mode 100644 package/kernel/mac80211/patches/build/300-backports-handle-genlmsg_multicast_allns-upstream-ba.patch
+ delete mode 100644 package/kernel/mac80211/patches/subsys/400-v6.16-wifi-mac80211-do-not-offer-a-mesh-path-if-forwarding.patch
+
+diff --git a/feeds.conf b/feeds.conf
+index 5a41d293b2e9..8c85946bc385 100644
+--- a/feeds.conf
++++ b/feeds.conf
+@@ -1,5 +1,5 @@
+ src-link packages ../qca/feeds/packages
+-src-git luci https://git.openwrt.org/project/luci.git^648a09907ec2f3e8046be53519184ed7c5e5bd88 https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^648a09907ec2f3e8046be53519184ed7c5e5bd88
++src-git luci https://git.openwrt.org/project/luci.git^6da5e65981734021932b8d339ce7a386eb8f8476 https://git.codelinaro.org/clo/qsdk/oss/system/feeds/luci.git^6da5e65981734021932b8d339ce7a386eb8f8476
+ src-link routing ../qca/feeds/routing
+ src-link bootloader ../qca/feeds/bootloader
+ src-link qcom_utils_internal ../qca/feeds/qcom-utils-internal
+diff --git a/include/kernel-build.mk b/include/kernel-build.mk
+index d494aaa84944..de9acbd48f21 100644
+--- a/include/kernel-build.mk
++++ b/include/kernel-build.mk
+@@ -126,13 +126,12 @@ define BuildKernel
+ 	) > $$@
+ 
+   $(STAMP_CONFIGURED): $(STAMP_PREPARED) $(LINUX_KCONFIG_LIST) $(TOPDIR)/.config FORCE
+-        if [[ "$(CONFIG_FOSSID_SCAN)" == *'s'* ]]; then \
+-                [[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
+-                $(TOPDIR)/scripts/fossid.sh --build_scan "$(BOARD)" "$(SUBTARGET)" \
+-                "$(LINUX_DIR)" "$(BUILD_DIR)" "$(CONFIG_FOSSID_SCAN)" || \
+-                echo "$(TOPDIR)/scripts/fossid.sh is missing"; \
+-        fi
+-
++	if [[ "$(CONFIG_FOSSID_SCAN)" == *'s'* ]]; then \
++		[[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
++		$(TOPDIR)/scripts/fossid.sh --build_scan "$(BOARD)" "$(SUBTARGET)" \
++		"$(LINUX_DIR)" "$(BUILD_DIR)" "$(CONFIG_FOSSID_SCAN)" || \
++		echo "$(TOPDIR)/scripts/fossid.sh is missing"; \
++	fi
+ 	$(Kernel/Configure)
+ 	touch $$@
+ 
+diff --git a/include/package.mk b/include/package.mk
+index 1ab3387837a6..8fcdba2f3be3 100644
+--- a/include/package.mk
++++ b/include/package.mk
+@@ -237,12 +237,13 @@ define Build/CoreTargets
+ 	$(Build/Configure)
+ 	$(foreach hook,$(Hooks/Configure/Post),$(call $(hook))$(sep))
+ 	touch $$@
+-        if [[ "$(CONFIG_FOSSID_SCAN)" == *'s'* ]]; then \
+-                [[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
+-                $(TOPDIR)/scripts/fossid.sh --build_scan "$(BOARD)" "$(SUBTARGET)" \
+-                "$(PKG_BUILD_DIR)" "$(BUILD_DIR)" "$(CONFIG_FOSSID_SCAN)" || \
+-                echo "$(TOPDIR)/scripts/fossid.sh is missing"; \
+-         fi
++	if [[ "$(CONFIG_FOSSID_SCAN)" == *'s'* ]]; then \
++		[[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
++		$(TOPDIR)/scripts/fossid.sh --build_scan "$(BOARD)" "$(SUBTARGET)" \
++		"$(PKG_BUILD_DIR)" "$(BUILD_DIR)" "$(CONFIG_FOSSID_SCAN)" || \
++		echo "$(TOPDIR)/scripts/fossid.sh is missing"; \
++        fi
++
+ 
+   $(call Build/Exports,$(STAMP_BUILT))
+   $(STAMP_BUILT): $(STAMP_CONFIGURED) $(STAMP_BUILT_DEPENDS)
+diff --git a/package/Makefile b/package/Makefile
+index cbb8e0e32a2f..54d2fd701bab 100644
+--- a/package/Makefile
++++ b/package/Makefile
+@@ -146,10 +146,10 @@ else
+ 		gzip -9nc Packages > Packages.gz; \
+ 	); done
+ ifdef CONFIG_FOSSID_SCAN
+-        @echo Generating FOSSID report for this build
+-        [[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
+-        $(TOPDIR)/scripts/fossid.sh --scan_complete "$(BOARD)" "$(SUBTARGET)" "$(BUILD_DIR)" || \
+-        echo "$(TOPDIR)/scripts/fossid.sh is missing"
++	@echo Generating FOSSID report for this build
++	[[ -f "$(TOPDIR)/scripts/fossid.sh" ]] && \
++	$(TOPDIR)/scripts/fossid.sh --scan_complete "$(BOARD)" "$(SUBTARGET)" "$(BUILD_DIR)" || \
++	echo "$(TOPDIR)/scripts/fossid.sh is missing"
+ endif
+ ifdef CONFIG_SIGNED_PACKAGES
+ 	@echo Signing package index...
+diff --git a/package/kernel/mac80211/patches/ath11k/940-ath11k-Revert-clear-the-keys-properly-when-DISABLE_K.patch b/package/kernel/mac80211/patches/ath11k/940-ath11k-Revert-clear-the-keys-properly-when-DISABLE_K.patch
+deleted file mode 100644
+index ec2dc222b660..000000000000
+--- a/package/kernel/mac80211/patches/ath11k/940-ath11k-Revert-clear-the-keys-properly-when-DISABLE_K.patch
++++ /dev/null
+@@ -1,48 +0,0 @@
+-From 52393e2ae12f18fb1a60578c24c46ebab292ddb6 Mon Sep 17 00:00:00 2001
+-From: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+-Date: Mon, 28 Mar 2022 13:21:04 +0530
+-Subject: [PATCH] ath11k: Revert: clear the keys properly when DISABLE_KEY
+-MIME-Version: 1.0
+-Content-Type: text/plain; charset=UTF-8
+-Content-Transfer-Encoding: 8bit
+-
+-Reverting the Upstream clear key change added as a part of
+-436a4e886598 ("ath11k: clear the keys properly
+-when DISABLE_KEY")
+-This change exposed a race in WLAN Firmware where target asserts
+-are seen frequently due FW not synchronizing ath11k host’s clear
+-key commands(CIPHER changes to NONE) with frames in TX queue.
+-Hence reverting this change untill FW fixes to synchronize
+-ath11k host’s clear key command are available.
+-
+-Signed-off-by: Rameshkumar Sundaram <quic_ramess@quicinc.com>
+----
+- drivers/net/wireless/ath/ath11k/mac.c | 4 +++-
+- drivers/net/wireless/ath/ath11k/wmi.c | 3 +--
+- 2 files changed, 4 insertions(+), 3 deletions(-)
+-
+---- a/drivers/net/wireless/ath/ath11k/mac.c
+-+++ b/drivers/net/wireless/ath/ath11k/mac.c
+-@@ -4222,7 +4222,9 @@ static int ath11k_install_key(struct ath
+- 		return 0;
+- 
+- 	if (cmd == DISABLE_KEY) {
+--		arg.key_cipher = WMI_CIPHER_NONE;
+-+		/* TODO: Check if FW expects  value other than NONE for del */
+-+		/* arg.key_cipher = WMI_CIPHER_NONE; */
+-+		arg.key_len = 0;
+- 		arg.key_data = NULL;
+- 		goto install;
+- 	}
+---- a/drivers/net/wireless/ath/ath11k/wmi.c
+-+++ b/drivers/net/wireless/ath/ath11k/wmi.c
+-@@ -1854,8 +1854,7 @@ int ath11k_wmi_vdev_install_key(struct a
+- 	tlv = (struct wmi_tlv *)(skb->data + sizeof(*cmd));
+- 	tlv->header = FIELD_PREP(WMI_TLV_TAG, WMI_TAG_ARRAY_BYTE) |
+- 		      FIELD_PREP(WMI_TLV_LEN, key_len_aligned);
+--	if (arg->key_data)
+--		memcpy(tlv->value, (u8 *)arg->key_data, key_len_aligned);
+-+	memcpy(tlv->value, (u8 *)arg->key_data, key_len_aligned);
+- 
+- 	ret = ath11k_wmi_cmd_send(wmi, skb, WMI_VDEV_INSTALL_KEY_CMDID);
+- 	if (ret) {
+diff --git a/package/kernel/mac80211/patches/brcm/860-brcmfmac-workaround-bug-with-some-inconsistent-BSSes.patch b/package/kernel/mac80211/patches/brcm/860-brcmfmac-workaround-bug-with-some-inconsistent-BSSes.patch
+deleted file mode 100644
+index 84b989d8589c..000000000000
+--- a/package/kernel/mac80211/patches/brcm/860-brcmfmac-workaround-bug-with-some-inconsistent-BSSes.patch
++++ /dev/null
+@@ -1,49 +0,0 @@
+-From: =?UTF-8?q?Rafa=C5=82=20Mi=C5=82ecki?= <zajec5@gmail.com>
+-Date: Thu, 9 Jul 2015 00:07:59 +0200
+-Subject: [PATCH] brcmfmac: workaround bug with some inconsistent BSSes state
+-MIME-Version: 1.0
+-Content-Type: text/plain; charset=UTF-8
+-Content-Transfer-Encoding: 8bit
+-
+-Signed-off-by: Rafał Miłecki <zajec5@gmail.com>
+----
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-@@ -980,8 +980,36 @@ static struct wireless_dev *brcmf_cfg802
+- 	struct brcmf_cfg80211_info *cfg = wiphy_to_cfg(wiphy);
+- 	struct brcmf_pub *drvr = cfg->pub;
+- 	struct wireless_dev *wdev;
+-+	struct net_device *dev;
+- 	int err;
+- 
+-+	/*
+-+	 * There is a bug with in-firmware BSS management. When adding virtual
+-+	 * interface brcmfmac first tells firmware to create new BSS and then
+-+	 * it creates new struct net_device.
+-+	 *
+-+	 * If creating/registering netdev(ice) fails, BSS remains in some bugged
+-+	 * state. It conflicts with existing BSSes by overtaking their auth
+-+	 * requests.
+-+	 *
+-+	 * It results in one BSS (addresss X) sending beacons and another BSS
+-+	 * (address Y) replying to authentication requests. This makes interface
+-+	 * unusable as AP.
+-+	 *
+-+	 * To workaround this bug we may try to guess if register_netdev(ice)
+-+	 * will fail. The most obvious case is using interface name that already
+-+	 * exists. This is actually quite likely with brcmfmac & some user space
+-+	 * scripts as brcmfmac doesn't allow deleting virtual interfaces.
+-+	 * So this bug can be triggered even by something trivial like:
+-+	 * iw dev wlan0 delete
+-+	 * iw phy phy0 interface add wlan0 type __ap
+-+	 */
+-+	dev = dev_get_by_name(&init_net, name);
+-+	if (dev) {
+-+		dev_put(dev);
+-+		return ERR_PTR(-ENFILE);
+-+	}
+-+
+- 	brcmf_dbg(TRACE, "enter: %s type %d\n", name, type);
+- 	err = brcmf_vif_add_validate(wiphy_to_cfg(wiphy), type);
+- 	if (err) {
+diff --git a/package/kernel/mac80211/patches/brcm/861-brcmfmac-add-in-driver-tables-with-country-codes.patch b/package/kernel/mac80211/patches/brcm/861-brcmfmac-add-in-driver-tables-with-country-codes.patch
+deleted file mode 100644
+index 1f0609e34888..000000000000
+--- a/package/kernel/mac80211/patches/brcm/861-brcmfmac-add-in-driver-tables-with-country-codes.patch
++++ /dev/null
+@@ -1,60 +0,0 @@
+-From: =?UTF-8?q?Rafa=C5=82=20Mi=C5=82ecki?= <rafal@milecki.pl>
+-Subject: [PATCH] brcmfmac: add in-driver tables with country codes
+-MIME-Version: 1.0
+-Content-Type: text/plain; charset=UTF-8
+-Content-Transfer-Encoding: 8bit
+-
+-This adds early support for changing region. Ideally this data should
+-be stored in DT as all these mappings are devices specific.
+-
+-Signed-off-by: Rafał Miłecki <rafal@milecki.pl>
+----
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/of.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/of.c
+-@@ -65,6 +65,36 @@ static int brcmf_of_get_country_codes(st
+- 	return 0;
+- }
+- 
+-+/* TODO: FIXME: Use DT */
+-+static void brcmf_of_probe_cc(struct device *dev,
+-+			      struct brcmf_mp_device *settings)
+-+{
+-+	static struct brcmfmac_pd_cc_entry netgear_r8000_cc_ent[] = {
+-+		{ "JP", "JP", 78 },
+-+		{ "US", "Q2", 86 },
+-+	};
+-+	struct brcmfmac_pd_cc_entry *cc_ent = NULL;
+-+	int table_size = 0;
+-+
+-+	if (of_machine_is_compatible("netgear,r8000")) {
+-+		cc_ent = netgear_r8000_cc_ent;
+-+		table_size = ARRAY_SIZE(netgear_r8000_cc_ent);
+-+	}
+-+
+-+	if (cc_ent && table_size) {
+-+		struct brcmfmac_pd_cc *cc;
+-+		size_t memsize;
+-+
+-+		memsize = table_size * sizeof(struct brcmfmac_pd_cc_entry);
+-+		cc = devm_kzalloc(dev, sizeof(*cc) + memsize, GFP_KERNEL);
+-+		if (!cc)
+-+			return;
+-+		cc->table_size = table_size;
+-+		memcpy(cc->table, cc_ent, memsize);
+-+		settings->country_codes = cc;
+-+	}
+-+}
+-+
+- void brcmf_of_probe(struct device *dev, enum brcmf_bus_type bus_type,
+- 		    struct brcmf_mp_device *settings)
+- {
+-@@ -113,6 +143,8 @@ void brcmf_of_probe(struct device *dev,
+- 	}
+- 	of_node_put(root);
+- 
+-+	brcmf_of_probe_cc(dev, settings);
+-+
+- 	if (!np || !of_device_is_compatible(np, "brcm,bcm4329-fmac"))
+- 		return;
+- 
+diff --git a/package/kernel/mac80211/patches/brcm/870-01-rpi-6.12-brcmfmac-adds-support-for-BCM43341-wifi.patch b/package/kernel/mac80211/patches/brcm/870-01-rpi-6.12-brcmfmac-adds-support-for-BCM43341-wifi.patch
+deleted file mode 100644
+index 23526c936552..000000000000
+--- a/package/kernel/mac80211/patches/brcm/870-01-rpi-6.12-brcmfmac-adds-support-for-BCM43341-wifi.patch
++++ /dev/null
+@@ -1,29 +0,0 @@
+-From 88759af56f126e6e151f07fa9efc7447079fca9d Mon Sep 17 00:00:00 2001
+-From: Cheong2K <cheong@redbear.cc>
+-Date: Fri, 26 Feb 2016 18:20:10 +0800
+-Subject: [PATCH] brcmfmac: adds support for BCM43341 wifi
+-
+-Signed-off-by: Phil Elwell <phil@raspberrypi.org>
+----
+- drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c     | 3 ++-
+- 3 files changed, 4 insertions(+), 3 deletions(-)
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
+-@@ -609,6 +609,7 @@ BRCMF_FW_DEF(4329, "brcmfmac4329-sdio");
+- BRCMF_FW_DEF(4330, "brcmfmac4330-sdio");
+- BRCMF_FW_DEF(4334, "brcmfmac4334-sdio");
+- BRCMF_FW_DEF(43340, "brcmfmac43340-sdio");
+-+BRCMF_FW_DEF(43341, "brcmfmac43341-sdio");
+- BRCMF_FW_DEF(4335, "brcmfmac4335-sdio");
+- BRCMF_FW_DEF(43362, "brcmfmac43362-sdio");
+- BRCMF_FW_DEF(4339, "brcmfmac4339-sdio");
+-@@ -641,7 +642,7 @@ static const struct brcmf_firmware_mappi
+- 	BRCMF_FW_ENTRY(BRCM_CC_4330_CHIP_ID, 0xFFFFFFFF, 4330),
+- 	BRCMF_FW_ENTRY(BRCM_CC_4334_CHIP_ID, 0xFFFFFFFF, 4334),
+- 	BRCMF_FW_ENTRY(BRCM_CC_43340_CHIP_ID, 0xFFFFFFFF, 43340),
+--	BRCMF_FW_ENTRY(BRCM_CC_43341_CHIP_ID, 0xFFFFFFFF, 43340),
+-+	BRCMF_FW_ENTRY(BRCM_CC_43341_CHIP_ID, 0xFFFFFFFF, 43341),
+- 	BRCMF_FW_ENTRY(BRCM_CC_4335_CHIP_ID, 0xFFFFFFFF, 4335),
+- 	BRCMF_FW_ENTRY(BRCM_CC_43362_CHIP_ID, 0xFFFFFFFE, 43362),
+- 	BRCMF_FW_ENTRY(BRCM_CC_4339_CHIP_ID, 0xFFFFFFFF, 4339),
+diff --git a/package/kernel/mac80211/patches/brcm/870-02-rpi-6.12-brcmfmac-Prefer-a-ccode-from-OTP-over-nvram-file.patch b/package/kernel/mac80211/patches/brcm/870-02-rpi-6.12-brcmfmac-Prefer-a-ccode-from-OTP-over-nvram-file.patch
+deleted file mode 100644
+index 9a7f9eb26640..000000000000
+--- a/package/kernel/mac80211/patches/brcm/870-02-rpi-6.12-brcmfmac-Prefer-a-ccode-from-OTP-over-nvram-file.patch
++++ /dev/null
+@@ -1,130 +0,0 @@
+-From 3ac592da09acb47b728ef320e9fecde55c8e0824 Mon Sep 17 00:00:00 2001
+-From: Phil Elwell <phil@raspberrypi.com>
+-Date: Fri, 26 Jun 2020 11:51:05 +0100
+-Subject: [PATCH] brcmfmac: Prefer a ccode from OTP over nvram file
+-
+-Allow the nvram file to set a default ccode (regulatory domain) without
+-overriding one set in OTP.
+-
+-Signed-off-by: Phil Elwell <phil@raspberrypi.com>
+----
+- .../broadcom/brcm80211/brcmfmac/cfg80211.c    | 39 +++++++++++++------
+- .../broadcom/brcm80211/brcmfmac/firmware.c    | 21 +++++++++-
+- 2 files changed, 47 insertions(+), 13 deletions(-)
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-@@ -9,6 +9,7 @@
+- #include <linux/etherdevice.h>
+- #include <linux/module.h>
+- #include <linux/vmalloc.h>
+-+#include <linux/ctype.h>
+- #include <net/cfg80211.h>
+- #include <net/netlink.h>
+- #include <uapi/linux/if_arp.h>
+-@@ -8212,31 +8213,45 @@ static void brcmf_cfg80211_reg_notifier(
+- 	struct brcmf_if *ifp = brcmf_get_ifp(cfg->pub, 0);
+- 	struct brcmf_pub *drvr = cfg->pub;
+- 	struct brcmf_fil_country_le ccreq;
+-+	char *alpha2;
+- 	s32 err;
+- 	int i;
+- 
+--	/* The country code gets set to "00" by default at boot, ignore */
+--	if (req->alpha2[0] == '0' && req->alpha2[1] == '0')
+-+	err = brcmf_fil_iovar_data_get(ifp, "country", &ccreq, sizeof(ccreq));
+-+	if (err) {
+-+		bphy_err(drvr, "Country code iovar returned err = %d\n", err);
+- 		return;
+-+	}
+-+
+-+	/* The country code gets set to "00" by default at boot - substitute
+-+	 * any saved ccode from the nvram file unless there is a valid code
+-+	 * already set.
+-+	 */
+-+	alpha2 = req->alpha2;
+-+	if (alpha2[0] == '0' && alpha2[1] == '0') {
+-+		extern char saved_ccode[2];
+-+
+-+		if ((isupper(ccreq.country_abbrev[0]) &&
+-+		     isupper(ccreq.country_abbrev[1])) ||
+-+		    !saved_ccode[0])
+-+			return;
+-+		alpha2 = saved_ccode;
+-+		pr_debug("brcmfmac: substituting saved ccode %c%c\n",
+-+			 alpha2[0], alpha2[1]);
+-+	}
+- 
+- 	/* ignore non-ISO3166 country codes */
+- 	for (i = 0; i < 2; i++)
+--		if (req->alpha2[i] < 'A' || req->alpha2[i] > 'Z') {
+-+		if (alpha2[i] < 'A' || alpha2[i] > 'Z') {
+- 			bphy_err(drvr, "not an ISO3166 code (0x%02x 0x%02x)\n",
+--				 req->alpha2[0], req->alpha2[1]);
+-+				 alpha2[0], alpha2[1]);
+- 			return;
+- 		}
+- 
+- 	brcmf_dbg(TRACE, "Enter: initiator=%d, alpha=%c%c\n", req->initiator,
+--		  req->alpha2[0], req->alpha2[1]);
+--
+--	err = brcmf_fil_iovar_data_get(ifp, "country", &ccreq, sizeof(ccreq));
+--	if (err) {
+--		bphy_err(drvr, "Country code iovar returned err = %d\n", err);
+--		return;
+--	}
+-+		  alpha2[0], alpha2[1]);
+- 
+--	err = brcmf_translate_country_code(ifp->drvr, req->alpha2, &ccreq);
+-+	err = brcmf_translate_country_code(ifp->drvr, alpha2, &ccreq);
+- 	if (err)
+- 		return;
+- 
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/firmware.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/firmware.c
+-@@ -10,6 +10,7 @@
+- #include <linux/firmware.h>
+- #include <linux/module.h>
+- #include <linux/bcm47xx_nvram.h>
+-+#include <linux/ctype.h>
+- 
+- #include "debug.h"
+- #include "firmware.h"
+-@@ -32,6 +33,8 @@ enum nvram_parser_state {
+- 	END
+- };
+- 
+-+char saved_ccode[2] = {};
+-+
+- /**
+-  * struct nvram_parser - internal info for parser.
+-  *
+-@@ -562,11 +565,27 @@ static int brcmf_fw_request_nvram_done(c
+- 			goto fail;
+- 	}
+- 
+--	if (data)
+-+	if (data) {
+-+		char *ccode = strnstr((char *)data, "ccode=", data_len);
+-+		/* Ensure this is a whole token */
+-+		if (ccode && ((void *)ccode == (void *)data || isspace(ccode[-1]))) {
+-+			/* Comment out the line */
+-+			ccode[0] = '#';
+-+			ccode += 6;
+-+			if (isupper(ccode[0]) && isupper(ccode[1]) &&
+-+			    isspace(ccode[2])) {
+-+				pr_debug("brcmfmac: intercepting ccode=%c%c\n",
+-+					 ccode[0], ccode[1]);
+-+				saved_ccode[0] = ccode[0];
+-+				saved_ccode[1] = ccode[1];
+-+			}
+-+		};
+-+
+- 		nvram = brcmf_fw_nvram_strip(data, data_len, &nvram_length,
+- 					     fwctx->req->domain_nr,
+- 					     fwctx->req->bus_nr,
+- 					     fwctx->dev);
+-+	}
+- 
+- 	if (free_bcm47xx_nvram)
+- 		bcm47xx_nvram_release_contents(data);
+diff --git a/package/kernel/mac80211/patches/brcm/870-03-rpi-6.12-brcmfmac-Increase-power-saving-delay-to-2s.patch b/package/kernel/mac80211/patches/brcm/870-03-rpi-6.12-brcmfmac-Increase-power-saving-delay-to-2s.patch
+deleted file mode 100644
+index f197e8902659..000000000000
+--- a/package/kernel/mac80211/patches/brcm/870-03-rpi-6.12-brcmfmac-Increase-power-saving-delay-to-2s.patch
++++ /dev/null
+@@ -1,24 +0,0 @@
+-From 12722e472a963598a88011dd4b6805ed0a0e318f Mon Sep 17 00:00:00 2001
+-From: Phil Elwell <phil@raspberrypi.com>
+-Date: Mon, 3 Feb 2020 09:32:22 +0000
+-Subject: [PATCH] brcmfmac: Increase power saving delay to 2s
+-
+-Increase the delay before entering the lower power state to 2 seconds
+-(the maximum allowed) in order to reduce the packet latencies,
+-particularly for inbound packets.
+-
+-Signed-off-by: Phil Elwell <phil@raspberrypi.com>
+----
+- drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c | 3 ++-
+- 1 file changed, 2 insertions(+), 1 deletion(-)
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-@@ -3338,6 +3338,7 @@ brcmf_cfg80211_set_power_mgmt(struct wip
+- 			bphy_err(drvr, "error (%d)\n", err);
+- 	}
+- 
+-+	timeout = 2000; /* 2000ms - the maximum */
+- 	err = brcmf_fil_iovar_int_set(ifp, "pm2_sleep_ret",
+- 				min_t(u32, timeout, BRCMF_PS_MAX_TIMEOUT_MS));
+- 	if (err)
+diff --git a/package/kernel/mac80211/patches/brcm/870-04-rpi-6.12-brcmfmac-non-upstream-support-DS1-exit-firmware-re-download.patch b/package/kernel/mac80211/patches/brcm/870-04-rpi-6.12-brcmfmac-non-upstream-support-DS1-exit-firmware-re-download.patch
+index e02149a7a056..1e2016bcadec 100644
+--- a/package/kernel/mac80211/patches/brcm/870-04-rpi-6.12-brcmfmac-non-upstream-support-DS1-exit-firmware-re-download.patch
++++ b/package/kernel/mac80211/patches/brcm/870-04-rpi-6.12-brcmfmac-non-upstream-support-DS1-exit-firmware-re-download.patch
+@@ -112,7 +112,7 @@ JIRA: SWWLAN-136577
+  				    BRCMF_DEFAULT_SCAN_CHANNEL_TIME);
+ --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/core.c
+ +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/core.c
+-@@ -1322,7 +1322,7 @@ int brcmf_alloc(struct device *dev, stru
++@@ -1317,7 +1317,7 @@ int brcmf_alloc(struct device *dev, stru
+  	return 0;
+  }
+  
+@@ -121,7 +121,7 @@ JIRA: SWWLAN-136577
+  {
+  	struct brcmf_bus *bus_if = dev_get_drvdata(dev);
+  	struct brcmf_pub *drvr = bus_if->drvr;
+-@@ -1363,10 +1363,13 @@ int brcmf_attach(struct device *dev)
++@@ -1358,10 +1358,13 @@ int brcmf_attach(struct device *dev)
+  	brcmf_fweh_register(drvr, BRCMF_E_PSM_WATCHDOG,
+  			    brcmf_psm_watchdog_notify);
+  
+@@ -692,7 +692,7 @@ JIRA: SWWLAN-136577
+  #endif /* BRCMFMAC_SDIO_H */
+ --- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/usb.c
+ +++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/usb.c
+-@@ -1202,7 +1202,7 @@ static void brcmf_usb_probe_phase2(struc
++@@ -1200,7 +1200,7 @@ static void brcmf_usb_probe_phase2(struc
+  		goto error;
+  
+  	/* Attach to the common driver interface */
+@@ -701,7 +701,7 @@ JIRA: SWWLAN-136577
+  	if (ret)
+  		goto error;
+  
+-@@ -1279,7 +1279,7 @@ static int brcmf_usb_probe_cb(struct brc
++@@ -1277,7 +1277,7 @@ static int brcmf_usb_probe_cb(struct brc
+  		ret = brcmf_alloc(devinfo->dev, devinfo->settings);
+  		if (ret)
+  			goto fail;
+diff --git a/package/kernel/mac80211/patches/brcm/870-05-rpi-6.12-brcmfmac-Fix-interoperating-DPP-and-other-encryption.patch b/package/kernel/mac80211/patches/brcm/870-05-rpi-6.12-brcmfmac-Fix-interoperating-DPP-and-other-encryption.patch
+deleted file mode 100644
+index 080ce2bb8657..000000000000
+--- a/package/kernel/mac80211/patches/brcm/870-05-rpi-6.12-brcmfmac-Fix-interoperating-DPP-and-other-encryption.patch
++++ /dev/null
+@@ -1,129 +0,0 @@
+-From 4c1d4af0ac83705828dd11fded409163a87ea515 Mon Sep 17 00:00:00 2001
+-From: Kurt Lee <kurt.lee@cypress.com>
+-Date: Thu, 20 Aug 2020 03:07:02 -0500
+-Subject: [PATCH] brcmfmac: Fix interoperating DPP and other encryption network
+- access
+-
+-1. If firmware supports 4-way handshake offload but not supports DPP
+-4-way offload, when user first connects encryption network, driver will
+-set "sup_wpa 1" to firmware, but it will further result in DPP
+-connection failure since firmware won't send EAPOL frame to host.
+-
+-2. Fix DPP AP mode handling action frames.
+-
+-3. For some firmware without fwsup support, the join procedure will be
+-skipped due to "sup_wpa" iovar returning not-support. Check the fwsup
+-feature before do such iovar.
+-
+-Signed-off-by: Kurt Lee <kurt.lee@cypress.com>
+-Signed-off-by: Double Lo <double.lo@cypress.com>
+-Signed-off-by: Chi-hsien Lin <chi-hsien.lin@cypress.com>
+----
+- .../broadcom/brcm80211/brcmfmac/cfg80211.c    | 67 ++++++++++---------
+- .../broadcom/brcm80211/brcmfmac/p2p.c         |  5 ++
+- 2 files changed, 42 insertions(+), 30 deletions(-)
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-@@ -2491,43 +2491,50 @@ brcmf_cfg80211_connect(struct wiphy *wip
+- 		goto done;
+- 	}
+- 
+--	if (sme->crypto.psk &&
+--	    profile->use_fwsup != BRCMF_PROFILE_FWSUP_SAE) {
+--		if (WARN_ON(profile->use_fwsup != BRCMF_PROFILE_FWSUP_NONE)) {
+--			err = -EINVAL;
+--			goto done;
+-+	if (brcmf_feat_is_enabled(ifp, BRCMF_FEAT_FWSUP)) {
+-+		if (sme->crypto.psk) {
+-+			if (profile->use_fwsup != BRCMF_PROFILE_FWSUP_SAE) {
+-+				if (WARN_ON(profile->use_fwsup !=
+-+					BRCMF_PROFILE_FWSUP_NONE)) {
+-+					err = -EINVAL;
+-+					goto done;
+-+				}
+-+				brcmf_dbg(INFO, "using PSK offload\n");
+-+				profile->use_fwsup = BRCMF_PROFILE_FWSUP_PSK;
+-+			}
+-+		} else {
+-+			profile->use_fwsup = BRCMF_PROFILE_FWSUP_NONE;
+- 		}
+--		brcmf_dbg(INFO, "using PSK offload\n");
+--		profile->use_fwsup = BRCMF_PROFILE_FWSUP_PSK;
+--	}
+- 
+--	if (profile->use_fwsup != BRCMF_PROFILE_FWSUP_NONE) {
+--		/* enable firmware supplicant for this interface */
+--		err = brcmf_fil_iovar_int_set(ifp, "sup_wpa", 1);
+--		if (err < 0) {
+--			bphy_err(drvr, "failed to enable fw supplicant\n");
+--			goto done;
+-+		if (profile->use_fwsup != BRCMF_PROFILE_FWSUP_NONE) {
+-+			/* enable firmware supplicant for this interface */
+-+			err = brcmf_fil_iovar_int_set(ifp, "sup_wpa", 1);
+-+			if (err < 0) {
+-+				bphy_err(drvr, "failed to enable fw supplicant\n");
+-+				goto done;
+-+			}
+-+		} else {
+-+			err = brcmf_fil_iovar_int_set(ifp, "sup_wpa", 0);
+- 		}
+--	}
+- 
+--	if (profile->use_fwsup == BRCMF_PROFILE_FWSUP_PSK)
+--		err = brcmf_set_pmk(ifp, sme->crypto.psk,
+--				    BRCMF_WSEC_MAX_PSK_LEN);
+--	else if (profile->use_fwsup == BRCMF_PROFILE_FWSUP_SAE) {
+--		/* clean up user-space RSNE */
+--		err = brcmf_fil_iovar_data_set(ifp, "wpaie", NULL, 0);
+--		if (err) {
+--			bphy_err(drvr, "failed to clean up user-space RSNE\n");
+--			goto done;
+--		}
+--		err = brcmf_fwvid_set_sae_password(ifp, &sme->crypto);
+--		if (!err && sme->crypto.psk)
+-+		if (profile->use_fwsup == BRCMF_PROFILE_FWSUP_PSK) {
+- 			err = brcmf_set_pmk(ifp, sme->crypto.psk,
+- 					    BRCMF_WSEC_MAX_PSK_LEN);
+-+		} else if (profile->use_fwsup == BRCMF_PROFILE_FWSUP_SAE) {
+-+			/* clean up user-space RSNE */
+-+			err = brcmf_fil_iovar_data_set(ifp, "wpaie", NULL, 0);
+-+			if (err) {
+-+				bphy_err(drvr, "failed to clean up user-space RSNE\n");
+-+				goto done;
+-+			}
+-+			err = brcmf_fwvid_set_sae_password(ifp, &sme->crypto);
+-+			if (!err && sme->crypto.psk)
+-+				err = brcmf_set_pmk(ifp, sme->crypto.psk,
+-+						    BRCMF_WSEC_MAX_PSK_LEN);
+-+		}
+-+		if (err)
+-+			goto done;
+- 	}
+--	if (err)
+--		goto done;
+--
+- 	/* Join with specific BSSID and cached SSID
+- 	 * If SSID is zero join based on BSSID only
+- 	 */
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/p2p.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/p2p.c
+-@@ -1281,6 +1281,10 @@ static s32 brcmf_p2p_abort_action_frame(
+- 	brcmf_dbg(TRACE, "Enter\n");
+- 
+- 	vif = p2p->bss_idx[P2PAPI_BSSCFG_DEVICE].vif;
+-+
+-+	if (!vif)
+-+		vif = p2p->bss_idx[P2PAPI_BSSCFG_PRIMARY].vif;
+-+
+- 	err = brcmf_fil_bsscfg_data_set(vif->ifp, "actframe_abort", &int_val,
+- 					sizeof(s32));
+- 	if (err)
+-@@ -1826,6 +1830,7 @@ bool brcmf_p2p_send_action_frame(struct
+- 	/* validate channel and p2p ies */
+- 	if (config_af_params.search_channel &&
+- 	    IS_P2P_SOCIAL_CHANNEL(le32_to_cpu(af_params->channel)) &&
+-+	    p2p->bss_idx[P2PAPI_BSSCFG_DEVICE].vif &&
+- 	    p2p->bss_idx[P2PAPI_BSSCFG_DEVICE].vif->saved_ie.probe_req_ie_len) {
+- 		afx_hdl = &p2p->afx_hdl;
+- 		afx_hdl->peer_listen_chan = le32_to_cpu(af_params->channel);
+diff --git a/package/kernel/mac80211/patches/brcm/870-06-rpi-6.12-brcmfmac-Include-modinfo-for-43456-CLM-blob.patch b/package/kernel/mac80211/patches/brcm/870-06-rpi-6.12-brcmfmac-Include-modinfo-for-43456-CLM-blob.patch
+deleted file mode 100644
+index f90406fa9ae4..000000000000
+--- a/package/kernel/mac80211/patches/brcm/870-06-rpi-6.12-brcmfmac-Include-modinfo-for-43456-CLM-blob.patch
++++ /dev/null
+@@ -1,26 +0,0 @@
+-From 0ff7f575b657b3fdfbd6902b68a28548208f4d36 Mon Sep 17 00:00:00 2001
+-From: Phil Elwell <phil@raspberrypi.com>
+-Date: Thu, 8 May 2025 16:55:27 +0100
+-Subject: [PATCH] wifi: brcmfmac: Include modinfo for 43456 CLM blob
+-
+-Listing firmware files in the brcmfmac modinfo helps with e.g. initramfs
+-creation.
+-
+-See: https://github.com/raspberrypi/linux/issues/6828
+-
+-Signed-off-by: Phil Elwell <phil@raspberrypi.com>
+----
+- drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c | 2 +-
+- 1 file changed, 1 insertion(+), 1 deletion(-)
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/sdio.c
+-@@ -631,7 +631,7 @@ BRCMF_FW_CLM_DEF(43430A1, "brcmfmac43430
+- BRCMF_FW_DEF(43430B0, "brcmfmac43430b0-sdio");
+- BRCMF_FW_CLM_DEF(43439, "brcmfmac43439-sdio");
+- BRCMF_FW_CLM_DEF(43455, "brcmfmac43455-sdio");
+--BRCMF_FW_DEF(43456, "brcmfmac43456-sdio");
+-+BRCMF_FW_CLM_DEF(43456, "brcmfmac43456-sdio");
+- BRCMF_FW_CLM_DEF(4354, "brcmfmac4354-sdio");
+- BRCMF_FW_CLM_DEF(4356, "brcmfmac4356-sdio");
+- BRCMF_FW_DEF(4359, "brcmfmac4359-sdio");
+diff --git a/package/kernel/mac80211/patches/brcm/871-brcmfmac-disable-dump_survey-on-bcm2835.patch b/package/kernel/mac80211/patches/brcm/871-brcmfmac-disable-dump_survey-on-bcm2835.patch
+deleted file mode 100644
+index 0dd0d11c18a9..000000000000
+--- a/package/kernel/mac80211/patches/brcm/871-brcmfmac-disable-dump_survey-on-bcm2835.patch
++++ /dev/null
+@@ -1,38 +0,0 @@
+-brcmfmac: disable dump_survey on Raspberry Pi
+-
+-Enabling this causes slow iwinfo calls on Raspberry Pi and LuCI slows down
+-when wireless is enabled.
+-https://github.com/openwrt/openwrt/issues/14013
+-
+-Signed-off-by: Álvaro Fernández Rojas <noltari@gmail.com>
+----
+-
+---- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-+++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+-@@ -7991,6 +7991,7 @@ static s32 brcmf_translate_country_code(
+- 	return 0;
+- }
+- 
+-+#if !defined(CONFIG_ARCH_BCM2835)
+- static int
+- brcmf_parse_dump_obss(char *buf, struct brcmf_dump_survey *survey)
+- {
+-@@ -8213,6 +8214,7 @@ exit:
+- 		brcmf_set_mpc(ifp, 1);
+- 	return err;
+- }
+-+#endif /* CONFIG_ARCH_BCM2835 */
+- 
+- static void brcmf_cfg80211_reg_notifier(struct wiphy *wiphy,
+- 					struct regulatory_request *req)
+-@@ -8379,8 +8381,10 @@ struct brcmf_cfg80211_info *brcmf_cfg802
+- 	if (brcmf_feat_is_enabled(ifp, BRCMF_FEAT_WOWL_GTK))
+- 		ops->set_rekey_data = brcmf_cfg80211_set_rekey_data;
+- #endif
+-+#if !defined(CONFIG_ARCH_BCM2835)
+- 	if (brcmf_feat_is_enabled(ifp, BRCMF_FEAT_DUMP_OBSS))
+- 		ops->dump_survey = brcmf_cfg80211_dump_survey;
+-+#endif /* CONFIG_ARCH_BCM2835 */
+- 
+- 	err = wiphy_register(wiphy);
+- 	if (err < 0) {
+diff --git a/package/kernel/mac80211/patches/build/300-backports-handle-genlmsg_multicast_allns-upstream-ba.patch b/package/kernel/mac80211/patches/build/300-backports-handle-genlmsg_multicast_allns-upstream-ba.patch
+deleted file mode 100644
+index 523b5c67f42d..000000000000
+--- a/package/kernel/mac80211/patches/build/300-backports-handle-genlmsg_multicast_allns-upstream-ba.patch
++++ /dev/null
+@@ -1,121 +0,0 @@
+-From 8dc94a59cfad70ec3a808add56718255eee39ab2 Mon Sep 17 00:00:00 2001
+-From: Christian Marangi <ansuelsmth@gmail.com>
+-Date: Sat, 29 Mar 2025 12:50:55 +0100
+-Subject: [PATCH] backports: handle genlmsg_multicast_allns upstream backport
+- changes
+-
+-Better handle genlmsg_multicast_allns upstream backport changes that
+-dropped a flag to the function middle version. Use a backport function
+-if backports project is tried to be built on older kernel version.
+-
+-Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+----
+- backport-include/net/genetlink.h | 11 +++++
+- compat/Makefile                  |  3 +-
+- compat/backport-genetlink.c      | 60 +++++++++++++++++++++++
+- 3 files changed, 73 insertions(+), 1 deletion(-)
+-
+---- a/backport-include/net/genetlink.h
+-+++ b/backport-include/net/genetlink.h
+-@@ -172,4 +172,15 @@ static inline int genlmsg_parse(const st
+- }
+- #endif /* LINUX_VERSION_IS_LESS(5,2,0) */
+- 
+-+#if LINUX_VERSION_IN_RANGE(5,15,0,5,15,169) || \
+-+    LINUX_VERSION_IN_RANGE(6,1,0,6,1,115) || \
+-+    LINUX_VERSION_IN_RANGE(6,6,0,6,6,58)
+-+#define genlmsg_multicast_allns LINUX_BACKPORT(genlmsg_multicast_allns)
+-+int backport_genlmsg_multicast_allns(const struct genl_family *family,
+-+				     struct sk_buff *skb, u32 portid,
+-+				     unsigned int group);
+-+#endif /* LINUX_VERSION_IN_RANGE(5,15,0,5,15,169) ||
+-+	  LINUX_VERSION_IN_RANGE(6,1,0,6,1,115) ||
+-+	  LINUX_VERSION_IN_RANGE(6,6,0,6,6,58) */
+-+
+- #endif /* __BACKPORT_NET_GENETLINK_H */
+---- a/compat/Makefile
+-+++ b/compat/Makefile
+-@@ -16,7 +16,8 @@ compat-$(CPTCFG_KERNEL_5_9) += backport-
+- compat-$(CPTCFG_KERNEL_5_10) += backport-5.10.o
+- compat-$(CPTCFG_KERNEL_5_11) += backport-5.11.o
+- compat-$(CPTCFG_KERNEL_5_13) += backport-5.13.o
+--compat-$(CPTCFG_KERNEL_5_15) += backport-5.15.o
+-+compat-$(CPTCFG_KERNEL_5_15) += backport-5.15.o backport-genetlink.o
+-+compat-$(CPTCFG_KERNEL_6_1) += backport-genetlink.o
+- compat-$(CPTCFG_KERNEL_6_4) += backport-6.4.o
+- compat-$(CPTCFG_KERNEL_6_11) += backport-6.11.o
+- 
+---- a/compat/backport-genetlink.c
+-+++ b/compat/backport-genetlink.c
+-@@ -17,6 +17,7 @@
+- #include <net/netlink.h>
+- #include <net/sock.h>
+- 
+-+#if LINUX_VERSION_IS_LESS(5,2,0)
+- static const struct genl_family *find_family_real_ops(const struct genl_ops **ops)
+- {
+- 	const struct genl_family *family;
+-@@ -249,3 +250,63 @@ int backport_genlmsg_multicast_allns(con
+- 	return genlmsg_mcast(skb, portid, group);
+- }
+- EXPORT_SYMBOL_GPL(backport_genlmsg_multicast_allns);
+-+#endif /* LINUX_VERSION_IS_LESS(5,2,0) */
+-+
+-+#if LINUX_VERSION_IN_RANGE(5,15,0,5,15,169) || \
+-+    LINUX_VERSION_IN_RANGE(6,1,0,6,1,115) || \
+-+    LINUX_VERSION_IN_RANGE(6,6,0,6,6,58)
+-+static int genlmsg_mcast(struct sk_buff *skb, u32 portid, unsigned long group)
+-+{
+-+	struct sk_buff *tmp;
+-+	struct net *net, *prev = NULL;
+-+	bool delivered = false;
+-+	int err;
+-+
+-+	rcu_read_lock();
+-+	for_each_net_rcu(net) {
+-+		if (prev) {
+-+			tmp = skb_clone(skb, GFP_ATOMIC);
+-+			if (!tmp) {
+-+				err = -ENOMEM;
+-+				goto error;
+-+			}
+-+			err = nlmsg_multicast(prev->genl_sock, tmp,
+-+					      portid, group, GFP_ATOMIC);
+-+			if (!err)
+-+				delivered = true;
+-+			else if (err != -ESRCH)
+-+				goto error;
+-+		}
+-+
+-+		prev = net;
+-+	}
+-+	err = nlmsg_multicast(prev->genl_sock, skb, portid, group, GFP_ATOMIC);
+-+
+-+	rcu_read_unlock();
+-+
+-+	if (!err)
+-+		delivered = true;
+-+	else if (err != -ESRCH)
+-+		return err;
+-+	return delivered ? 0 : -ESRCH;
+-+ error:
+-+	rcu_read_unlock();
+-+
+-+	kfree_skb(skb);
+-+	return err;
+-+}
+-+
+-+int backport_genlmsg_multicast_allns(const struct genl_family *family,
+-+				     struct sk_buff *skb, u32 portid,
+-+				     unsigned int group)
+-+{
+-+	if (WARN_ON_ONCE(group >= family->n_mcgrps))
+-+		return -EINVAL;
+-+
+-+	group = family->mcgrp_offset + group;
+-+	return genlmsg_mcast(skb, portid, group);
+-+}
+-+EXPORT_SYMBOL_GPL(backport_genlmsg_multicast_allns);
+-+#endif /* LINUX_VERSION_IN_RANGE(5,15,0,5,15,169) ||
+-+	  LINUX_VERSION_IN_RANGE(6,1,0,6,1,115) ||
+-+	  LINUX_VERSION_IN_RANGE(6,6,0,6,6,58) */
+diff --git a/package/network/config/wifi-scripts/files/lib/netifd/hostapd.sh b/package/network/config/wifi-scripts/files/lib/netifd/hostapd.sh
+index 25ce7b10c2e4..a4d8a4b4136e 100644
+--- a/package/network/config/wifi-scripts/files/lib/netifd/hostapd.sh
++++ b/package/network/config/wifi-scripts/files/lib/netifd/hostapd.sh
+@@ -1444,8 +1444,8 @@ wpa_supplicant_add_network() {
+ 		ieee80211w ieee80211r fils ocv \
+ 		multi_ap \
+ 		default_disabled dpp \
+-                ppe_vp \
+-                ssid_protection
++		ppe_vp \
++		ssid_protection
+ 
+ 	json_get_values basic_rate_list basic_rate
+ 
+@@ -1739,6 +1739,12 @@ wpa_supplicant_add_network() {
+ 
+ 	[ -n "$disable_reconfig" ] && append reconfig "disable_reconfig=$disable_reconfig" "$N$T"
+ 
++	[ -n "$basic_rate" ] && {
++		local br rate_list=
++		for br in $basic_rate; do
++			wpa_supplicant_add_rate rate_list "$br"
++		done
++		[ -n "$rate_list" ] && append network_data "rates=$rate_list" "$N$T"
+ 	[ -n "$basic_rate_list" ] && {
+ 		local br rate rate_list=
+ 
+diff --git a/package/network/services/hostapd/Makefile b/package/network/services/hostapd/Makefile
+index 819bf55138a5..3935a1328969 100644
+--- a/package/network/services/hostapd/Makefile
++++ b/package/network/services/hostapd/Makefile
+@@ -95,8 +95,7 @@ DRIVER_MAKEOPTS= \
+ 	CONFIG_IEEE80211AC=$(HOSTAPD_IEEE80211AC) \
+ 	CONFIG_IEEE80211AX=$(HOSTAPD_IEEE80211AX) \
+ 	CONFIG_MBO=$(CONFIG_WPA_MBO_SUPPORT) \
+-	CONFIG_UCODE=y \
+-	CONFIG_ATF_OFFLOAD=y
++	CONFIG_UCODE=y
+ 
+ ifeq ($(SSL_VARIANT),openssl)
+   DRIVER_MAKEOPTS += CONFIG_TLS=openssl CONFIG_SAE=y
+@@ -776,33 +775,16 @@ Package/hostapd-wolfssl/conffiles = $(Package/hostapd-full/conffiles)
+ Package/hostapd-mbedtls/conffiles = $(Package/hostapd-full/conffiles)
+ endif
+ 
+-#Select hostapd.uc file from external hostapd dir if available
+-ifneq ("$(wildcard $(FILE_DIR_HOSTAPD)/files/hostapd.uc)","")
+-define Install/hostapd
+-	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/share/hostap
+-	$(INSTALL_DATA) $(FILE_DIR_HOSTAPD)/files/hostapd.uc $(1)/usr/share/hostap/
+-	$(if $(findstring full,$(CONFIG_VARIANT)),$(Install/hostapd/full))
+-endef
+-else
+ define Install/hostapd
+ 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/share/hostap
+ 	$(INSTALL_DATA) ./files/hostapd.uc $(1)/usr/share/hostap/
+ 	$(if $(findstring full,$(CONFIG_VARIANT)),$(Install/hostapd/full))
+ endef
+-endif
+ 
+-#Select wpa_supplicant.uc file from external hostapd dir if available
+-ifneq ("$(wildcard $(FILE_DIR_HOSTAPD)/files/wpa_supplicant.uc)","")
+-define Install/supplicant
+-	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/share/hostap
+-	$(INSTALL_DATA) $(FILE_DIR_HOSTAPD)/files/wpa_supplicant.uc $(1)/usr/share/hostap/
+-endef
+-else
+ define Install/supplicant
+ 	$(INSTALL_DIR) $(1)/usr/sbin $(1)/usr/share/hostap
+ 	$(INSTALL_DATA) ./files/wpa_supplicant.uc $(1)/usr/share/hostap/
+ endef
+-endif
+ 
+ define Package/hostapd-common/install
+ 	$(INSTALL_DIR) $(1)/etc/capabilities $(1)/etc/rc.button $(1)/etc/hotplug.d/ieee80211 $(1)/etc/init.d $(1)/lib/netifd  $(1)/usr/share/acl.d $(1)/usr/share/hostap
+diff --git a/package/network/services/hostapd/files/hostapd.uc b/package/network/services/hostapd/files/hostapd.uc
+index bb73ad2eaf0f..6a1a7fcbeeb7 100644
+--- a/package/network/services/hostapd/files/hostapd.uc
++++ b/package/network/services/hostapd/files/hostapd.uc
+@@ -1171,11 +1171,10 @@ return {
+ 	config_nft_rule: function(table, chain, iface, add,
+ 				  dst_mac_addr, proto,
+ 				  v6_src_addr, v6_dst_addr, v4_src_addr, v4_dst_addr,
+-				  sport, dport, mark, esp_spi, dscp, ip_family) {
++				  sport, dport, mark, esp_spi, dscp) {
+ 		let cmd = {};
+ 		if (add) {
+                 let rule = "nft add rule netdev" + " " + table + " " + chain;
+-		let pr = {};
+ 
+ 		if (dst_mac_addr)
+ 			rule = rule + " ether daddr " + dst_mac_addr;
+@@ -1192,42 +1191,17 @@ return {
+                 if (v4_dst_addr)
+                         rule = rule + " ip daddr " + v4_dst_addr;
+ 
+-		if (proto) {
+-			let temp = {};
++		if (proto == 6)
++			rule = rule + " tcp ";
+ 
+-			if (ip_family == 4)
+-				temp = " ip protocol ";
+-			else
+-				temp = " ip6 nexthdr ";
++		if (proto == 17)
++			rule = rule + " udp ";
+ 
+-			if (proto == 6)
+-				pr = " tcp ";
++                if (sport)
++                        rule = rule + " sport " + sport;
+ 
+-			if (proto == 17)
+-				pr = " udp ";
+-
+-			if (proto == 50)
+-				pr = " esp ";
+-
+-			if (pr) {
+-				rule = rule + temp + pr;
+-			}
+-		}
+-
+-		if (pr) {
+-			if (sport)
+-				rule = rule + pr +" sport " + sport;
+-
+-	                if (proto == 17 && dport == 4500) {
+-				rule = rule + pr + " dport { 4500, 5200 } ";
+-			} else if (dport) {
+-				rule = rule + pr + " dport " + dport;
+-			}
+-		}
+-
+-		if (esp_spi && proto == 50) {
+-			rule = rule + " esp spi " + esp_spi;
+-		}
++                if (dport)
++                        rule = rule + " dport " + dport;
+ 
+                 rule = rule + " meta mark set " + mark + " counter";
+ 
+diff --git a/package/network/services/hostapd/src/src/ap/ucode.c b/package/network/services/hostapd/src/src/ap/ucode.c
+index e03025943c08..68fb450884e2 100644
+--- a/package/network/services/hostapd/src/src/ap/ucode.c
++++ b/package/network/services/hostapd/src/src/ap/ucode.c
+@@ -9,7 +9,6 @@
+ #include "ap_drv_ops.h"
+ #include "dfs.h"
+ #include "acs.h"
+-#include "neighbor_db.h"
+ #include <libubox/uloop.h>
+ 
+ static uc_resource_type_t *global_type, *bss_type, *iface_type;
+@@ -258,11 +257,7 @@ uc_hostapd_bss_set_config(uc_vm_t *vm, size_t nargs)
+ 	hapd->conf = conf->bss[idx];
+ 	conf->bss[idx] = old_bss;
+ 
+-	if (hapd == iface->bss[0])
+-		memcpy(hapd->own_addr, hapd->conf->bssid, ETH_ALEN);
+-
+ 	hostapd_setup_bss(hapd, hapd == iface->bss[0], true);
+-	hostapd_neighbor_set_own_report(hapd);
+ 	hostapd_ucode_update_interfaces();
+ 
+ done:
+@@ -383,7 +378,6 @@ uc_hostapd_iface_add_bss(uc_vm_t *vm, size_t nargs)
+ 	iface->conf->bss[iface->conf->num_bss] = bss;
+ 	conf->bss[idx] = NULL;
+ 	ret = hostapd_ucode_bss_get_uval(hapd);
+-	hostapd_neighbor_set_own_report(hapd);
+ 	hostapd_ucode_update_interfaces();
+ 	goto out;
+ 
+@@ -537,10 +531,10 @@ uc_hostapd_iface_start(uc_vm_t *vm, size_t nargs)
+ 		return NULL;
+ 
+ #define UPDATE_VAL(field, name)							\
+-        if ((intval = ucv_int64_get(ucv_object_get(info, name, NULL))) &&       \
+-                !errno && intval != conf->field) do {                           \
+-                conf->field = intval;                                           \
+-                changed = true;   	
++	if ((intval = ucv_int64_get(ucv_object_get(info, name, NULL))) &&	\
++		!errno && intval != conf->field) do {				\
++		conf->field = intval;						\
++		changed = true;							\
+ 	} while(0)
+ 
+ 	conf = iface->conf;
+@@ -794,29 +788,29 @@ void hostapd_ucode_reload_bss(struct hostapd_data *hapd)
+ {
+ 	uc_value_t *val;
+ 
+-        if (wpa_ucode_call_prepare("bss_reload"))
++	if (wpa_ucode_call_prepare("bss_reload"))
+ 		return;
+ 
+-        val = hostapd_ucode_bss_get_uval(hapd);
+-        uc_value_push(ucv_get(ucv_string_new(hapd->conf->iface)));
++	val = hostapd_ucode_bss_get_uval(hapd);
++	uc_value_push(ucv_get(ucv_string_new(hapd->conf->iface)));
+ 	uc_value_push(ucv_get(val));
+ 	ucv_put(wpa_ucode_call(2));
+ 	ucv_gc(vm);
+ }
+ 
+-void hostapd_ucode_free_bss(struct hostapd_data *hapd)	
++void hostapd_ucode_free_bss(struct hostapd_data *hapd)
+ {
+ 	uc_value_t *val;
+ 
+-        val = wpa_ucode_registry_remove(bss_registry, hapd->ucode.idx);
+-        if (!val)
++	val = wpa_ucode_registry_remove(bss_registry, hapd->ucode.idx);
++	if (!val)
+ 		return;
+ 
+-        hapd->ucode.idx = 0;
+-        if (wpa_ucode_call_prepare("bss_remove"))
+-                return;
++	hapd->ucode.idx = 0;
++	if (wpa_ucode_call_prepare("bss_remove"))
++		return;
+ 
+-        uc_value_push(ucv_string_new(hapd->conf->iface));
++	uc_value_push(ucv_string_new(hapd->conf->iface));
+ 	uc_value_push(ucv_get(val));
+ 	ucv_put(wpa_ucode_call(2));
+ 	ucv_gc(vm);
